@@ -1,18 +1,185 @@
 {
-  "version": 1,
-  "mode": "operate",
-  "product": "Daybook",
-  "direction": "quiet personal ledger",
-  "tokens": {
-    "color.primary": "#315C53",
-    "color.canvas.light": "#F7F8F5",
-    "color.canvas.dark": "#111412",
-    "color.card.dark": "#1B201D",
-    "radius.control": 12,
-    "radius.card": 20,
-    "space.page": 24
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-03T01:36:16+05:30",
+  "title": "Design System: Daybook",
+  "extensions": {
+    "colorMeta": {
+      "ledger-green": {
+        "role": "primary",
+        "displayName": "Ledger Green",
+        "canonical": "oklch(44.1% 0.0506 178.7)",
+        "tonalRamp": ["oklch(15% 0.0506 178.7)", "oklch(27% 0.0506 178.7)", "oklch(39% 0.0506 178.7)", "oklch(51% 0.0506 178.7)", "oklch(63% 0.0506 178.7)", "oklch(75% 0.0506 178.7)", "oklch(87% 0.0506 178.7)", "oklch(95% 0.0506 178.7)"]
+      },
+      "warm-canvas": {
+        "role": "neutral",
+        "displayName": "Warm Canvas",
+        "canonical": "oklch(97.8% 0.0041 121.6)",
+        "tonalRamp": ["oklch(15% 0.0041 121.6)", "oklch(27% 0.0041 121.6)", "oklch(39% 0.0041 121.6)", "oklch(51% 0.0041 121.6)", "oklch(63% 0.0041 121.6)", "oklch(75% 0.0041 121.6)", "oklch(87% 0.0041 121.6)", "oklch(95% 0.0041 121.6)"]
+      },
+      "ink-canvas": {
+        "role": "neutral",
+        "displayName": "Ink Canvas",
+        "canonical": "oklch(18.7% 0.0062 156.6)",
+        "tonalRamp": ["oklch(15% 0.0062 156.6)", "oklch(27% 0.0062 156.6)", "oklch(39% 0.0062 156.6)", "oklch(51% 0.0062 156.6)", "oklch(63% 0.0062 156.6)", "oklch(75% 0.0062 156.6)", "oklch(87% 0.0062 156.6)", "oklch(95% 0.0062 156.6)"]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100% 0 89.9)",
+        "tonalRamp": ["oklch(15% 0 89.9)", "oklch(27% 0 89.9)", "oklch(39% 0 89.9)", "oklch(51% 0 89.9)", "oklch(63% 0 89.9)", "oklch(75% 0 89.9)", "oklch(87% 0 89.9)", "oklch(95% 0 89.9)"]
+      },
+      "ink-card": {
+        "role": "neutral",
+        "displayName": "Ink Card",
+        "canonical": "oklch(23.7% 0.0093 159.3)",
+        "tonalRamp": ["oklch(15% 0.0093 159.3)", "oklch(27% 0.0093 159.3)", "oklch(39% 0.0093 159.3)", "oklch(51% 0.0093 159.3)", "oklch(63% 0.0093 159.3)", "oklch(75% 0.0093 159.3)", "oklch(87% 0.0093 159.3)", "oklch(95% 0.0093 159.3)"]
+      },
+      "water-blue": {
+        "role": "secondary",
+        "displayName": "Water Blue",
+        "canonical": "oklch(65.8% 0.1690 248.8)",
+        "tonalRamp": ["oklch(15% 0.1690 248.8)", "oklch(27% 0.1690 248.8)", "oklch(39% 0.1690 248.8)", "oklch(51% 0.1690 248.8)", "oklch(63% 0.1690 248.8)", "oklch(75% 0.1690 248.8)", "oklch(87% 0.1690 248.8)", "oklch(95% 0.1690 248.8)"]
+      },
+      "nutrition-orange": {
+        "role": "secondary",
+        "displayName": "Nutrition Orange",
+        "canonical": "oklch(77.0% 0.1741 64.1)",
+        "tonalRamp": ["oklch(15% 0.1741 64.1)", "oklch(27% 0.1741 64.1)", "oklch(39% 0.1741 64.1)", "oklch(51% 0.1741 64.1)", "oklch(63% 0.1741 64.1)", "oklch(75% 0.1741 64.1)", "oklch(87% 0.1741 64.1)", "oklch(95% 0.1741 64.1)"]
+      },
+      "sleep-indigo": {
+        "role": "secondary",
+        "displayName": "Sleep Indigo",
+        "canonical": "oklch(47.8% 0.1589 271.4)",
+        "tonalRamp": ["oklch(15% 0.1589 271.4)", "oklch(27% 0.1589 271.4)", "oklch(39% 0.1589 271.4)", "oklch(51% 0.1589 271.4)", "oklch(63% 0.1589 271.4)", "oklch(75% 0.1589 271.4)", "oklch(87% 0.1589 271.4)", "oklch(95% 0.1589 271.4)"]
+      },
+      "workout-red": {
+        "role": "secondary",
+        "displayName": "Workout Red",
+        "canonical": "oklch(64.3% 0.2153 28.8)",
+        "tonalRamp": ["oklch(15% 0.2153 28.8)", "oklch(27% 0.2153 28.8)", "oklch(39% 0.2153 28.8)", "oklch(51% 0.2153 28.8)", "oklch(63% 0.2153 28.8)", "oklch(75% 0.2153 28.8)", "oklch(87% 0.2153 28.8)", "oklch(95% 0.2153 28.8)"]
+      },
+      "money-teal": {
+        "role": "secondary",
+        "displayName": "Money Teal",
+        "canonical": "oklch(60.5% 0.1074 183.4)",
+        "tonalRamp": ["oklch(15% 0.1074 183.4)", "oklch(27% 0.1074 183.4)", "oklch(39% 0.1074 183.4)", "oklch(51% 0.1074 183.4)", "oklch(63% 0.1074 183.4)", "oklch(75% 0.1074 183.4)", "oklch(87% 0.1074 183.4)", "oklch(95% 0.1074 183.4)"]
+      },
+      "notes-amber": {
+        "role": "secondary",
+        "displayName": "Notes Amber",
+        "canonical": "oklch(78.4% 0.1719 68.1)",
+        "tonalRamp": ["oklch(15% 0.1719 68.1)", "oklch(27% 0.1719 68.1)", "oklch(39% 0.1719 68.1)", "oklch(51% 0.1719 68.1)", "oklch(63% 0.1719 68.1)", "oklch(75% 0.1719 68.1)", "oklch(87% 0.1719 68.1)", "oklch(95% 0.1719 68.1)"]
+      }
+    },
+    "typographyMeta": {
+      "headline": {"displayName": "Headline", "purpose": "Primary page headings using the Material headline role at weight 700."},
+      "title": {"displayName": "Title", "purpose": "Section headings and destination labels using the Material title role at weight 700."},
+      "metric": {"displayName": "Metric", "purpose": "Daily totals using the Material headline-small role at weight 700."},
+      "brand": {"displayName": "Brand", "purpose": "Daybook shell wordmark using the Material title role at weight 800."}
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {"name": "quick-add-grid-wide", "value": "500px"},
+      {"name": "metric-two-column", "value": "520px"},
+      {"name": "record-editor-dialog", "value": "700px"},
+      {"name": "desktop-shell", "value": "900px"}
+    ]
   },
-  "breakpoints": {
-    "desktopShell": 900
+  "components": [
+    {
+      "name": "Primary Action",
+      "kind": "button",
+      "refersTo": "sidebar-primary-action",
+      "description": "The single filled action for the current region, such as Quick add or Save.",
+      "html": "<button class=\"ds-primary-action\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><span>Quick add</span></button>",
+      "css": ".ds-primary-action{min-height:46px;padding:0 20px;border:0;border-radius:23px;background:#315C53;color:#FFFFFF;font:600 14px system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px}.ds-primary-action .ds-icon{width:18px;height:18px}.ds-primary-action:hover{cursor:pointer}.ds-primary-action:focus-visible{outline:2px solid currentColor;outline-offset:2px}"
+    },
+    {
+      "name": "Outlined Context Action",
+      "kind": "button",
+      "description": "A quieter next-step action used inside a card or empty state.",
+      "html": "<button class=\"ds-outline-action\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><span>Add reminder</span></button>",
+      "css": ".ds-outline-action{min-height:40px;padding:0 18px;border:1px solid #6F7975;border-radius:20px;background:#FFFFFF;color:#315C53;font:500 14px system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px}.ds-outline-action .ds-icon{width:18px;height:18px}.ds-outline-action:hover{cursor:pointer}.ds-outline-action:focus-visible{outline:2px solid #315C53;outline-offset:2px}"
+    },
+    {
+      "name": "Filled Field",
+      "kind": "input",
+      "refersTo": "filled-field",
+      "description": "A borderless Material-style entry field for record editors.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Name</span><input value=\"Morning walk\" /></label>",
+      "css": ".ds-field{min-height:56px;padding:8px 14px;border-radius:14px;background:#E8ECE9;color:#111412;display:flex;flex-direction:column;justify-content:center;font-family:system-ui,sans-serif}.ds-field-label{font-size:12px;color:#56605C}.ds-field input{padding:2px 0 0;border:0;outline:0;background:transparent;color:#111412;font:400 16px system-ui,sans-serif}.ds-field:focus-within{outline:2px solid #315C53;outline-offset:1px}"
+    },
+    {
+      "name": "Metric Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A neutral daily-summary card with a localized semantic accent.",
+      "html": "<article class=\"ds-metric-card\"><div class=\"ds-metric-top\"><span class=\"ds-metric-icon\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3s5 5.4 5 10a5 5 0 0 1-10 0c0-4.6 5-10 5-10Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></span><span class=\"ds-metric-detail\">2500 ml goal</span></div><strong>0 ml</strong><span class=\"ds-metric-label\">Water</span><div class=\"ds-metric-track\"><span></span></div></article>",
+      "css": ".ds-metric-card{min-height:120px;padding:16px;border:1px solid #D9DEDB;border-radius:20px;background:#FFFFFF;color:#111412;display:flex;flex-direction:column;font-family:system-ui,sans-serif}.ds-metric-top{display:flex;align-items:center;justify-content:space-between}.ds-metric-icon{width:36px;height:36px;border-radius:10px;background:rgba(33,150,243,.12);color:#2196F3;display:grid;place-items:center}.ds-metric-icon svg{width:20px;height:20px}.ds-metric-detail{font-size:12px;color:#66706C}.ds-metric-card strong{margin-top:auto;font-size:24px;line-height:1.2}.ds-metric-label{margin-top:3px;font-size:14px;color:#66706C}.ds-metric-track{height:6px;margin-top:10px;border-radius:8px;background:#D8EEE6;overflow:hidden}.ds-metric-track span{display:block;width:0;height:100%;background:#2196F3}"
+    },
+    {
+      "name": "Desktop Navigation Item",
+      "kind": "nav",
+      "refersTo": "navigation-item",
+      "description": "A persistent-sidebar destination with a quiet selected tonal surface.",
+      "html": "<nav class=\"ds-sidebar-item\" aria-label=\"Current destination\"><a class=\"ds-sidebar-link ds-is-selected\" href=\"#\" aria-current=\"page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3v3M18 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>Today</span></a></nav>",
+      "css": ".ds-sidebar-item{width:210px;font-family:system-ui,sans-serif}.ds-sidebar-link{min-height:48px;padding:3px 16px;border-radius:12px;color:#404946;text-decoration:none;display:flex;align-items:center;gap:14px}.ds-sidebar-link .ds-icon{width:22px;height:22px}.ds-sidebar-link.ds-is-selected{background:#D8E7E1;color:#315C53}.ds-sidebar-link:hover{cursor:pointer}.ds-sidebar-link:focus-visible{outline:2px solid #315C53;outline-offset:2px}"
+    },
+    {
+      "name": "Mobile Navigation",
+      "kind": "nav",
+      "description": "The compact five-destination shell with Add in the center and More at the edge.",
+      "html": "<nav class=\"ds-mobile-nav\" aria-label=\"Primary\"><a class=\"ds-is-selected\" href=\"#\">Home</a><a href=\"#\">Plan</a><button>Add</button><a href=\"#\">Track</a><a href=\"#\">More</a></nav>",
+      "css": ".ds-mobile-nav{min-height:72px;padding:8px;background:#EDF5F1;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;font-family:system-ui,sans-serif}.ds-mobile-nav a,.ds-mobile-nav button{min-height:48px;border:0;border-radius:16px;background:transparent;color:#46504C;text-decoration:none;font:500 12px system-ui,sans-serif;display:grid;place-items:center}.ds-mobile-nav .ds-is-selected{background:#D2EEE4;color:#315C53}.ds-mobile-nav a:hover,.ds-mobile-nav button:hover{cursor:pointer}.ds-mobile-nav a:focus-visible,.ds-mobile-nav button:focus-visible{outline:2px solid #315C53;outline-offset:1px}"
+    },
+    {
+      "name": "Empty State",
+      "kind": "custom",
+      "description": "A calm, actionable absence state contained inside the region it explains.",
+      "html": "<section class=\"ds-empty\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 11l3 3L22 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21 12a9 9 0 1 1-5.3-8.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><strong>A clear day</strong><p>Add a reminder or task when something needs your attention.</p></section>",
+      "css": ".ds-empty{padding:42px 20px;color:#111412;text-align:center;font-family:system-ui,sans-serif;display:grid;justify-items:center}.ds-empty svg{width:46px;height:46px;color:#747D79}.ds-empty strong{margin-top:14px;font-size:16px}.ds-empty p{max-width:440px;margin:6px 0 0;color:#5E6864;font-size:14px;line-height:1.45}"
+    },
+    {
+      "name": "Quick Add Tile",
+      "kind": "custom",
+      "refersTo": "quick-add-tile",
+      "description": "A semantic record-type tile inside the responsive Quick add sheet.",
+      "html": "<button class=\"ds-quick-add-tile\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3s5 5.4 5 10a5 5 0 0 1-10 0c0-4.6 5-10 5-10Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg><span>Water</span></button>",
+      "css": ".ds-quick-add-tile{aspect-ratio:1;padding:12px;border:0;border-radius:16px;background:rgba(33,150,243,.10);color:#2196F3;font:500 12px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}.ds-quick-add-tile svg{width:24px;height:24px}.ds-quick-add-tile:hover{cursor:pointer}.ds-quick-add-tile:focus-visible{outline:2px solid currentColor;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Ledger",
+    "overview": "Daybook is an Operate-mode interface: it should help one person record and review everyday information with little ceremony. The visual world feels like a well-kept personal ledger without imitating paper texture—warm neutral canvases, clear ink-like type, restrained borders, and a deep green that reliably marks action and selection.\n\nThe system stays native to Material 3. Hierarchy comes from weight, spacing, tonal surfaces, and purposeful domain accents rather than decoration. Desktop is compact and scan-friendly; phone layouts remain comfortable for one-handed entry. Empty, loading, and failure states are first-class parts of the system, not afterthoughts.",
+    "keyCharacteristics": [
+      "Quiet, capable, and private rather than playful or performative.",
+      "Flat, bordered surfaces on warm neutral canvases.",
+      "Deep green actions with small, semantic domain-color cues.",
+      "Moderate density with responsive navigation and entry surfaces.",
+      "Native Material 3 controls, icons, and interaction expectations."
+    ],
+    "rules": [
+      {"name": "The Green Means Action Rule", "body": "Use Ledger Green for the primary action or active destination in a region; do not turn every control into an accent.", "section": "colors"},
+      {"name": "The Accent Is Evidence Rule", "body": "Domain colors identify meaning through icons, progress, and light tints. They do not become full-screen themes or decorative color fields.", "section": "colors"},
+      {"name": "The Weight Before Novelty Rule", "body": "Build hierarchy with the existing Material roles and weights; do not add display fonts, all-caps styling, or ornamental type.", "section": "typography"},
+      {"name": "The Same Task, Right Container Rule", "body": "Preserve the same information and actions across sizes; adapt the shell, column count, and editor container rather than creating a reduced mobile feature set.", "section": "layout"},
+      {"name": "The Flat-By-Default Rule", "body": "Do not add decorative shadows. Use tonal layers, borders, and spacing to establish depth.", "section": "elevation"},
+      {"name": "The Container Owns the Curve Rule", "body": "Apply the larger radius to the grouping surface and smaller radii to the controls and indicators inside it. Avoid nested cards and competing rounded containers.", "section": "shapes"}
+    ],
+    "dos": [
+      "Do keep one unmistakable filled primary action in the current region.",
+      "Do preserve the 24px page inset, 20px card radius, and established 8–24px spacing rhythm.",
+      "Do use domain accents only where they clarify what is being tracked.",
+      "Do provide explicit, useful empty, loading, error, validation, and disabled states.",
+      "Do keep phone entry comfortable and desktop review scan-friendly."
+    ],
+    "donts": [
+      "Don't add gradients, glass effects, decorative shadows, or texture simulations.",
+      "Don't add emoji icons, ornamental illustrations, gamification, streak theatrics, or celebratory noise.",
+      "Don't nest cards or stretch phone metrics into a cramped horizontal row.",
+      "Don't replace native Material controls with custom lookalikes that lose keyboard, focus, or touch behavior.",
+      "Don't use domain colors as decoration or compete with Ledger Green for action hierarchy."
+    ]
   }
 }
