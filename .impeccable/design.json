@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "mode": "operate",
+  "product": "Daybook",
+  "direction": "quiet personal ledger",
+  "tokens": {
+    "color.primary": "#315C53",
+    "color.canvas.light": "#F7F8F5",
+    "color.canvas.dark": "#111412",
+    "color.card.dark": "#1B201D",
+    "radius.control": 12,
+    "radius.card": 20,
+    "space.page": 24
+  },
+  "breakpoints": {
+    "desktopShell": 900
+  }
+}
