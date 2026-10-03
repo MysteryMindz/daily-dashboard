@@ -1,4 +1,4 @@
-package com.prk.daily.daybook
+package com.mysterymindz.dailydashboard
 
 import io.flutter.embedding.android.FlutterActivity
 

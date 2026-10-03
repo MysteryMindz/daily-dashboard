@@ -7,14 +7,14 @@ import 'state/app_controller.dart';
 import 'theme/app_theme.dart';
 import 'ui/shell.dart';
 
-class DaybookApp extends ConsumerStatefulWidget {
-  const DaybookApp({super.key});
+class DailyDashboardApp extends ConsumerStatefulWidget {
+  const DailyDashboardApp({super.key});
 
   @override
-  ConsumerState<DaybookApp> createState() => _DaybookAppState();
+  ConsumerState<DailyDashboardApp> createState() => _DailyDashboardAppState();
 }
 
-class _DaybookAppState extends ConsumerState<DaybookApp> {
+class _DailyDashboardAppState extends ConsumerState<DailyDashboardApp> {
   bool _cloudInitialized = false;
 
   @override
@@ -39,7 +39,7 @@ class _DaybookAppState extends ConsumerState<DaybookApp> {
       _ => ThemeMode.system,
     };
     return MaterialApp(
-      title: 'Daybook',
+      title: 'DailyDashboard',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
@@ -48,7 +48,7 @@ class _DaybookAppState extends ConsumerState<DaybookApp> {
           ? const _LoadingScreen()
           : controller.error != null
           ? _ErrorScreen(message: controller.error!)
-          : DaybookShell(cloudReady: _cloudInitialized),
+          : DailyDashboardShell(cloudReady: _cloudInitialized),
     );
   }
 }
@@ -63,7 +63,7 @@ class _LoadingScreen extends StatelessWidget {
         children: <Widget>[
           Icon(Icons.auto_stories_rounded, size: 52),
           SizedBox(height: 18),
-          Text('Opening your Daybook…'),
+          Text('Opening DailyDashboard…'),
           SizedBox(height: 18),
           CircularProgressIndicator(),
         ],
@@ -86,7 +86,7 @@ class _ErrorScreen extends StatelessWidget {
             const Icon(Icons.error_outline_rounded, size: 52),
             const SizedBox(height: 16),
             Text(
-              'Daybook could not open its local database',
+              'DailyDashboard could not open its local database',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),

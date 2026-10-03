@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-10-03T01:36:16+05:30",
-  "title": "Design System: Daybook",
+  "title": "Design System: DailyDashboard",
   "extensions": {
     "colorMeta": {
       "ledger-green": {
@@ -75,7 +75,7 @@
       "headline": {"displayName": "Headline", "purpose": "Primary page headings using the Material headline role at weight 700."},
       "title": {"displayName": "Title", "purpose": "Section headings and destination labels using the Material title role at weight 700."},
       "metric": {"displayName": "Metric", "purpose": "Daily totals using the Material headline-small role at weight 700."},
-      "brand": {"displayName": "Brand", "purpose": "Daybook shell wordmark using the Material title role at weight 800."}
+      "brand": {"displayName": "Brand", "purpose": "DailyDashboard shell wordmark using the Material title role at weight 800."}
     },
     "shadows": [],
     "motion": [],
@@ -151,7 +151,7 @@
   ],
   "narrative": {
     "northStar": "The Quiet Ledger",
-    "overview": "Daybook is an Operate-mode interface: it should help one person record and review everyday information with little ceremony. The visual world feels like a well-kept personal ledger without imitating paper texture—warm neutral canvases, clear ink-like type, restrained borders, and a deep green that reliably marks action and selection.\n\nThe system stays native to Material 3. Hierarchy comes from weight, spacing, tonal surfaces, and purposeful domain accents rather than decoration. Desktop is compact and scan-friendly; phone layouts remain comfortable for one-handed entry. Empty, loading, and failure states are first-class parts of the system, not afterthoughts.",
+    "overview": "DailyDashboard is an Operate-mode interface: it should help one person record and review everyday information with little ceremony. The visual world feels like a well-kept personal ledger without imitating paper texture—warm neutral canvases, clear ink-like type, restrained borders, and a deep green that reliably marks action and selection.\n\nThe system stays native to Material 3. Hierarchy comes from weight, spacing, tonal surfaces, and purposeful domain accents rather than decoration. Desktop is compact and scan-friendly; phone layouts remain comfortable for one-handed entry. Empty, loading, and failure states are first-class parts of the system, not afterthoughts.",
     "keyCharacteristics": [
       "Quiet, capable, and private rather than playful or performative.",
       "Flat, bordered surfaces on warm neutral canvases.",

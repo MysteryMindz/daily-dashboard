@@ -5,5 +5,5 @@ import 'src/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: DaybookApp()));
+  runApp(const ProviderScope(child: DailyDashboardApp()));
 }

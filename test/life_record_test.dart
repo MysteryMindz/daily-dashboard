@@ -1,4 +1,4 @@
-import 'package:daybook/src/models/life_record.dart';
+import 'package:daily_dashboard/src/models/life_record.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

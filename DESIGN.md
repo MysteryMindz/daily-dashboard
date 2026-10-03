@@ -1,5 +1,5 @@
 ---
-name: Daybook
+name: DailyDashboard
 description: A quiet, capable Material 3 ledger for everyday tracking.
 colors:
   ledger-green: "#315C53"
@@ -62,13 +62,13 @@ components:
     size: "36px"
 ---
 
-# Design System: Daybook
+# Design System: DailyDashboard
 
 ## Overview
 
 **Creative North Star: "The Quiet Ledger"**
 
-Daybook is an Operate-mode interface: it should help one person record and review everyday information with little ceremony. The visual world feels like a well-kept personal ledger without imitating paper texture—warm neutral canvases, clear ink-like type, restrained borders, and a deep green that reliably marks action and selection.
+DailyDashboard is an Operate-mode interface: it should help one person record and review everyday information with little ceremony. The visual world feels like a well-kept personal ledger without imitating paper texture—warm neutral canvases, clear ink-like type, restrained borders, and a deep green that reliably marks action and selection.
 
 The system stays native to Material 3. Hierarchy comes from weight, spacing, tonal surfaces, and purposeful domain accents rather than decoration. Desktop is compact and scan-friendly; phone layouts remain comfortable for one-handed entry. Empty, loading, and failure states are first-class parts of the system, not afterthoughts.
 
@@ -116,14 +116,14 @@ The palette is warm and low-noise: one grounded green carries the interface whil
 
 **Body Font:** Flutter Material 3 platform sans-serif
 
-**Character:** Typography is direct, familiar, and highly legible. Daybook inherits the platform Material scale; the implementation changes weight where stronger hierarchy is needed instead of introducing a decorative typeface.
+**Character:** Typography is direct, familiar, and highly legible. DailyDashboard inherits the platform Material scale; the implementation changes weight where stronger hierarchy is needed instead of introducing a decorative typeface.
 
 ### Hierarchy
 
 - **Headline** (700): Page greetings and primary page titles use the Material headline role with a bold weight.
 - **Title** (700): Section headings and destination-card labels use the Material title role with a bold weight.
 - **Metric** (700): Daily totals use the Material headline-small role with a bold weight for rapid scanning.
-- **Brand** (800): The Daybook wordmark in the shell is the strongest text weight in the interface.
+- **Brand** (800): The DailyDashboard wordmark in the shell is the strongest text weight in the interface.
 - **Body:** Descriptions, dates, field content, and empty-state guidance retain native Material body roles.
 - **Label:** Metadata, goals, navigation labels, and compact control text retain native Material label roles.
 
@@ -143,7 +143,7 @@ Record entry changes modality with available width. At 700px and above it is a b
 
 ## Elevation & Depth
 
-Daybook is flat by default. Cards have zero elevation and gain separation through a paper surface, a subtle outline-variant border, and generous spacing. The top bar and sidebar use single divider borders. Filled fields use a tonal surface wash; floating snackbars are the only framework component intentionally allowed to leave the base plane.
+DailyDashboard is flat by default. Cards have zero elevation and gain separation through a paper surface, a subtle outline-variant border, and generous spacing. The top bar and sidebar use single divider borders. Filled fields use a tonal surface wash; floating snackbars are the only framework component intentionally allowed to leave the base plane.
 
 ### Named Rules
 
@@ -185,7 +185,7 @@ Rounded geometry is restrained and systematic. Cards and destination containers 
 
 ### Navigation
 
-- **Desktop:** A 230px persistent sidebar shows all nine destinations, a selected tonal tile, the Daybook mark, and a bottom Quick add button.
+- **Desktop:** A 230px persistent sidebar shows all nine destinations, a selected tonal tile, the DailyDashboard mark, and a bottom Quick add button.
 - **Mobile:** A compact five-item NavigationBar keeps Home, Plan, Add, Track, and More reachable. Add opens the quick-entry sheet instead of switching pages; More reveals secondary destinations.
 - **Top Bar:** A 64px utility row provides context, sync status on desktop, and Search on all sizes.
 - **Keyboard:** Ctrl+N invokes Quick add in desktop-class environments.
@@ -196,7 +196,7 @@ Metric cards pair a 36px softly tinted icon tile with a right-aligned goal or st
 
 ### Empty, Loading & Error States
 
-Empty states center a 46px outline icon, a concise title, helpful next-step copy, and an optional action inside the relevant container. Startup loading centers the Daybook icon, the message “Opening your Daybook…”, and a progress indicator. Database failure uses a full-screen error state with a 52px icon, a clear title, and the underlying message.
+Empty states center a 46px outline icon, a concise title, helpful next-step copy, and an optional action inside the relevant container. Startup loading centers the DailyDashboard icon, the message “Opening DailyDashboard…”, and a progress indicator. Database failure uses a full-screen error state with a 52px icon, a clear title, and the underlying message.
 
 ### Quick Add
 

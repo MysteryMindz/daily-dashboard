@@ -137,7 +137,7 @@ class SettingsPage extends ConsumerWidget {
               leading: Icon(Icons.info_outline),
               title: Text('Exact alarm limitations'),
               subtitle: Text(
-                'Android may require exact-alarm permission and battery exemptions. Windows does not support scheduled alerts in this V1. Daybook never attempts to bypass OS power or security policies.',
+                'Android may require exact-alarm permission and battery exemptions. Windows does not support scheduled alerts in this V1. DailyDashboard never attempts to bypass OS power or security policies.',
               ),
             ),
           ],
@@ -221,7 +221,7 @@ class SettingsPage extends ConsumerWidget {
               leading: Icon(Icons.privacy_tip_outlined),
               title: Text('Privacy'),
               subtitle: Text(
-                'Your local database stays on this device. Daybook contains no analytics, advertising, AI, bank connections, or social features.',
+                'Your local database stays on this device. DailyDashboard contains no analytics, advertising, AI, bank connections, or social features.',
               ),
             ),
           ],
@@ -229,7 +229,7 @@ class SettingsPage extends ConsumerWidget {
         const SizedBox(height: 24),
         Center(
           child: Text(
-            'Daybook 1.0.0  •  Local-first personal tracker',
+            'DailyDashboard 1.0.0  •  Local-first personal tracker',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

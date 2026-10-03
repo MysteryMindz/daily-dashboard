@@ -1,6 +1,6 @@
-# Daybook
+# DailyDashboard
 
-Daybook is a standalone, private, manual daily-life tracker built with Flutter. It runs in a fully functional local-only mode and is prepared for Supabase Auth/Postgres sync when project credentials are supplied. It contains no AI, chatbot, Jarvis, bank integration, social network, or automatic recognition features.
+DailyDashboard is a standalone, private, manual daily-life tracker built with Flutter. It runs in a fully functional local-only mode and is prepared for Supabase Auth/Postgres sync when project credentials are supplied. It contains no AI, chatbot, Jarvis, bank integration, social network, or automatic recognition features.
 
 ## What works now
 
@@ -105,7 +105,7 @@ The checked-in `.env.example` documents the names only; the app intentionally do
 
 ## Notifications and alarms
 
-Android/iOS/macOS/Linux use `flutter_local_notifications`. Android 13+ asks for notification permission; exact alarms can additionally require exact-alarm access and may still be delayed by OEM battery policies. Windows scheduled local notifications are not claimed in this V1. Daybook does not bypass operating-system power/security policies and should not be relied on as a safety-critical alarm clock.
+Android/iOS/macOS/Linux use `flutter_local_notifications`. Android 13+ asks for notification permission; exact alarms can additionally require exact-alarm access and may still be delayed by OEM battery policies. Windows scheduled local notifications are not claimed in this V1. DailyDashboard does not bypass operating-system power/security policies and should not be relied on as a safety-critical alarm clock.
 
 ## Verify
 
@@ -117,7 +117,7 @@ This formats the source, runs the analyzer, runs all tests, and creates a releas
 
 ## Data and privacy
 
-Local data is stored under the operating system's application-support directory in `daybook.sqlite`. Exports are written to `Documents\Daybook\exports`. The app contains no analytics or advertising. Cloud data is protected by Supabase Row Level Security so authenticated users can only access rows whose `user_id` matches their account.
+Local data is stored under the operating system's application-support directory in `daily_dashboard.sqlite`. Exports are written to `Documents\DailyDashboard\exports`. The app contains no analytics or advertising. Cloud data is protected by Supabase Row Level Security so authenticated users can only access rows whose `user_id` matches their account.
 
 ## V1 follow-ups
 

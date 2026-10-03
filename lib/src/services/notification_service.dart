@@ -22,7 +22,9 @@ class NotificationService {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(),
       macOS: DarwinInitializationSettings(),
-      linux: LinuxInitializationSettings(defaultActionName: 'Open Daybook'),
+      linux: LinuxInitializationSettings(
+        defaultActionName: 'Open DailyDashboard',
+      ),
     );
     _ready = await _plugin.initialize(settings) ?? false;
   }
@@ -62,9 +64,9 @@ class NotificationService {
       tz.TZDateTime.from(when, tz.local),
       const NotificationDetails(
         android: AndroidNotificationDetails(
-          'daybook_reminders',
+          'daily_dashboard_reminders',
           'Reminders and alarms',
-          channelDescription: 'Scheduled Daybook reminders and alarms',
+          channelDescription: 'Scheduled DailyDashboard reminders and alarms',
           importance: Importance.high,
           priority: Priority.high,
           enableVibration: true,

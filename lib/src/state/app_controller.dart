@@ -116,7 +116,7 @@ class AppController extends ChangeNotifier {
       await _notifications.schedule(
         id: record.id.hashCode & 0x7fffffff,
         title: record.title,
-        body: record.note.isEmpty ? 'Scheduled in Daybook' : record.note,
+        body: record.note.isEmpty ? 'Scheduled in DailyDashboard' : record.note,
         when: record.occurredAt,
       );
     }
@@ -165,10 +165,10 @@ class AppController extends ChangeNotifier {
     if (kIsWeb) return 'Browser export is not available in this build.';
     final directory = await _store.exportDirectory();
     final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-    final jsonFile = File(p.join(directory, 'daybook_$stamp.json'));
+    final jsonFile = File(p.join(directory, 'daily_dashboard_$stamp.json'));
     await jsonFile.writeAsString(
       const JsonEncoder.withIndent('  ').convert(<String, dynamic>{
-        'format': 'daybook-export-v1',
+        'format': 'daily-dashboard-export-v1',
         'exported_at': DateTime.now().toUtc().toIso8601String(),
         'settings': _settings.toJson(),
         'records': _records.map((item) => item.toJson()).toList(),

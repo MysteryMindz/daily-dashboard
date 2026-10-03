@@ -22,7 +22,7 @@ class LocalStore {
     final base = await getApplicationSupportDirectory();
     await base.create(recursive: true);
     _database = await openDatabase(
-      p.join(base.path, 'daybook.sqlite'),
+      p.join(base.path, 'daily_dashboard.sqlite'),
       version: 1,
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
@@ -129,7 +129,7 @@ class LocalStore {
   Future<String> exportDirectory() async {
     if (kIsWeb) return '';
     final base = await getApplicationDocumentsDirectory();
-    final directory = Directory(p.join(base.path, 'Daybook', 'exports'));
+    final directory = Directory(p.join(base.path, 'DailyDashboard', 'exports'));
     await directory.create(recursive: true);
     return directory.path;
   }

@@ -21,7 +21,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         .watch(appControllerProvider)
         .search(_query, type: _type);
     return Scaffold(
-      appBar: AppBar(title: const Text('Search your Daybook')),
+      appBar: AppBar(title: const Text('Search DailyDashboard')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(

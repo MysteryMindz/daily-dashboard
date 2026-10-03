@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.prk.daily" "\0"
-            VALUE "FileDescription", "Daybook" "\0"
+            VALUE "CompanyName", "MysteryMindz" "\0"
+            VALUE "FileDescription", "DailyDashboard" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "Daybook" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.prk.daily. All rights reserved." "\0"
-            VALUE "OriginalFilename", "daybook.exe" "\0"
-            VALUE "ProductName", "Daybook" "\0"
+            VALUE "InternalName", "DailyDashboard" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 MysteryMindz. All rights reserved." "\0"
+            VALUE "OriginalFilename", "daily_dashboard.exe" "\0"
+            VALUE "ProductName", "DailyDashboard" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

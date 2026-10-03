@@ -1,4 +1,4 @@
--- Daybook V1 normalized cloud schema. Run with `supabase db push`.
+-- DailyDashboard V1 normalized cloud schema. Run with `supabase db push`.
 create extension if not exists pgcrypto;
 
 create or replace function public.set_updated_at()

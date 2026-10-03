@@ -18,14 +18,14 @@ class QuickAddIntent extends Intent {
   const QuickAddIntent();
 }
 
-class DaybookShell extends StatefulWidget {
-  const DaybookShell({super.key, required this.cloudReady});
+class DailyDashboardShell extends StatefulWidget {
+  const DailyDashboardShell({super.key, required this.cloudReady});
   final bool cloudReady;
   @override
-  State<DaybookShell> createState() => _DaybookShellState();
+  State<DailyDashboardShell> createState() => _DailyDashboardShellState();
 }
 
-class _DaybookShellState extends State<DaybookShell> {
+class _DailyDashboardShellState extends State<DailyDashboardShell> {
   int _selected = 0;
 
   List<Widget> get _pages => <Widget>[
@@ -172,7 +172,7 @@ class _DaybookShellState extends State<DaybookShell> {
           ),
           const SizedBox(width: 8),
           Text(
-            'Daybook',
+            'DailyDashboard',
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.w800),
           ),
@@ -181,7 +181,7 @@ class _DaybookShellState extends State<DaybookShell> {
           Text(
             _selected < _desktopDestinations.length
                 ? _desktopDestinations[_selected].label
-                : 'Daybook',
+                : 'DailyDashboard',
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -242,7 +242,7 @@ class _DaybookShellState extends State<DaybookShell> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Daybook',
+                    'DailyDashboard',
                     style: Theme.of(context).textTheme.titleLarge
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
