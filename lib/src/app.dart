@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -16,18 +18,37 @@ class DailyDashboardApp extends ConsumerStatefulWidget {
 
 class _DailyDashboardAppState extends ConsumerState<DailyDashboardApp> {
   bool _cloudInitialized = false;
+  StreamSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
-    if (CloudConfig.configured) {
-      Supabase.initialize(
+    if (CloudConfig.configured) unawaited(_initializeCloud());
+  }
+
+  Future<void> _initializeCloud() async {
+    try {
+      await Supabase.initialize(
         url: CloudConfig.url,
-        publishableKey: CloudConfig.anonKey,
-      ).then((_) {
-        if (mounted) setState(() => _cloudInitialized = true);
+        publishableKey: CloudConfig.publishableKey,
+      );
+      final client = Supabase.instance.client;
+      ref
+          .read(appControllerProvider)
+          .configureSync(SupabaseSyncService(client));
+      _authSubscription = client.auth.onAuthStateChange.listen((_) {
+        ref.read(appControllerProvider).cloudSessionChanged();
       });
+      if (mounted) setState(() => _cloudInitialized = true);
+    } catch (_) {
+      if (mounted) setState(() => _cloudInitialized = false);
     }
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   @override

@@ -1,6 +1,6 @@
 # DailyDashboard
 
-DailyDashboard is a standalone, private, manual daily-life tracker built with Flutter. It runs in a fully functional local-only mode and is prepared for Supabase Auth/Postgres sync when project credentials are supplied. It contains no AI, chatbot, Jarvis, bank integration, social network, or automatic recognition features.
+DailyDashboard is a standalone, private, manual daily-life tracker built with Flutter. It works offline first and can securely sync signed-in data through Supabase. It contains no AI, chatbot, Jarvis, bank integration, social network, or automatic recognition features.
 
 ## What works now
 
@@ -18,7 +18,7 @@ DailyDashboard is a standalone, private, manual daily-life tracker built with Fl
 - JSON full backup and CSV export for key modules
 - Light, dark, and system themes; units, currency, week start, daily targets, and notification preferences
 - SQLite persistence on Android/Windows with a pending-change sync queue
-- Supabase-ready email/password Auth screen, sync adapter, complete normalized SQL migration, indexes, triggers, and owner-only RLS
+- Supabase email/password Auth, automatic pull/merge/push sync, last-write-wins conflict handling, normalized SQL migration, indexes, triggers, and owner-only RLS
 
 ## Architecture
 
@@ -59,27 +59,36 @@ The Flutter SDK downloaded for this workspace is at `..\..\work\flutter-sdk` rel
 
 ### Windows
 
-First install Visual Studio's **Desktop development with C++** workload including MSVC, CMake tools, and the Windows 10/11 SDK. Enable Windows Developer Mode so Flutter can create plugin symlinks. Then:
+Launch the compiled desktop app:
 
 ```powershell
 .\scripts\run_windows.ps1
 ```
 
+To rebuild it after changing code:
+
+```powershell
+.\scripts\run_windows.ps1 -Rebuild
+```
+
+The build script automatically uses a temporary short drive path when needed to avoid Windows' legacy 260-character native-linker limit.
+
 ### Android
 
-Install Android Studio and its Android SDK/command-line tools, accept licenses, and create or connect a device. Then:
+The workspace includes a configured Android command-line SDK. Build the APK with:
 
 ```powershell
-& '..\..\work\flutter-sdk\bin\flutter.bat' doctor --android-licenses
-& '..\..\work\flutter-sdk\bin\flutter.bat' devices
-& '..\..\work\flutter-sdk\bin\flutter.bat' run -d <device-id>
+.\scripts\build_android.ps1
 ```
 
-Build an APK after the SDK is ready:
+The installable file is created at `build\app\outputs\flutter-apk\app-release.apk`. To install directly over USB after enabling Developer options and USB debugging on the phone:
 
 ```powershell
-& '..\..\work\flutter-sdk\bin\flutter.bat' build apk --release
+& '..\..\work\android-sdk\platform-tools\adb.exe' devices
+& '..\..\work\android-sdk\platform-tools\adb.exe' install -r '.\build\app\outputs\flutter-apk\app-release.apk'
 ```
+
+For this workspace, the ready-to-transfer copy is `dist\DailyDashboard-Android-v1.0.0.apk`. It is signed for personal sideloading, not Play Store publication.
 
 ## Connect Supabase
 
@@ -98,10 +107,10 @@ supabase db push
 ```powershell
 & '..\..\work\flutter-sdk\bin\flutter.bat' run -d windows `
   --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co `
-  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_KEY
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-The checked-in `.env.example` documents the names only; the app intentionally does not bundle a plaintext `.env` file.
+The checked-in `.env.example` documents the names only. A local `supabase.local.json` may be used by the helper scripts and is ignored by Git so project configuration is never committed.
 
 ## Notifications and alarms
 
@@ -121,4 +130,4 @@ Local data is stored under the operating system's application-support directory 
 
 ## V1 follow-ups
 
-See `BUILD_STATUS.md` for the precise boundary. Important follow-ups are normalized per-module cloud pull/merge, true structured set-by-set workout editing, recurrence materialization, one-tap saved meal reuse, data import, Windows notifications, and biometric app lock. The current interfaces expose these areas without pretending account/platform-dependent work is finished.
+See `BUILD_STATUS.md` for the precise boundary. Important follow-ups are normalized per-module cloud repositories, true structured set-by-set workout editing, recurrence materialization, one-tap saved meal reuse, data import, Windows notifications, and biometric app lock. The current interfaces expose these areas without pretending account/platform-dependent work is finished.

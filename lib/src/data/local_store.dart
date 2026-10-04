@@ -72,7 +72,9 @@ class LocalStore {
   }
 
   Future<List<LifeRecord>> allRecords() async {
-    if (kIsWeb) return List<LifeRecord>.from(_webRecords);
+    if (kIsWeb) {
+      return _webRecords.where((item) => item.deletedAt == null).toList();
+    }
     final rows = await _database!.query(
       'records',
       where: 'deleted_at IS NULL',
@@ -82,22 +84,121 @@ class LocalStore {
   }
 
   Future<void> saveRecord(LifeRecord record) async {
+    final pendingRecord = record.copyWith(
+      updatedAt: record.updatedAt,
+      syncState: 'pending',
+    );
     if (kIsWeb) {
       _webRecords.removeWhere((item) => item.id == record.id);
-      if (record.deletedAt == null) _webRecords.add(record);
+      _webRecords.add(pendingRecord);
       return;
     }
     await _database!.transaction((txn) async {
       await txn.insert(
         'records',
-        record.toDatabase(),
+        pendingRecord.toDatabase(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
       await txn.insert('sync_queue', <String, Object?>{
-        'record_id': record.id,
-        'operation': record.deletedAt == null ? 'upsert' : 'delete',
+        'record_id': pendingRecord.id,
+        'operation': pendingRecord.deletedAt == null ? 'upsert' : 'delete',
         'queued_at': DateTime.now().toUtc().toIso8601String(),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
+
+  Future<List<LifeRecord>> pendingRecords() async {
+    if (kIsWeb) {
+      return _webRecords.where((item) => item.syncState == 'pending').toList();
+    }
+    final rows = await _database!.rawQuery('''
+      SELECT records.*
+      FROM records
+      INNER JOIN sync_queue ON sync_queue.record_id = records.id
+      ORDER BY sync_queue.queued_at ASC
+    ''');
+    return rows.map(LifeRecord.fromDatabase).toList();
+  }
+
+  Future<void> markSynced(String recordId) async {
+    if (kIsWeb) {
+      final index = _webRecords.indexWhere((item) => item.id == recordId);
+      if (index >= 0) {
+        final current = _webRecords[index];
+        _webRecords[index] = current.copyWith(
+          updatedAt: current.updatedAt,
+          syncState: 'synced',
+        );
+      }
+      return;
+    }
+    await _database!.transaction((txn) async {
+      await txn.update(
+        'records',
+        <String, Object?>{'sync_state': 'synced'},
+        where: 'id = ?',
+        whereArgs: <Object?>[recordId],
+      );
+      await txn.delete(
+        'sync_queue',
+        where: 'record_id = ?',
+        whereArgs: <Object?>[recordId],
+      );
+    });
+  }
+
+  Future<void> recordSyncFailure(String recordId, Object error) async {
+    if (kIsWeb) return;
+    await _database!.rawUpdate(
+      '''
+      UPDATE sync_queue
+      SET attempts = attempts + 1, last_error = ?
+      WHERE record_id = ?
+      ''',
+      <Object?>[error.toString(), recordId],
+    );
+  }
+
+  Future<void> mergeRemoteRecords(List<LifeRecord> remoteRecords) async {
+    if (kIsWeb) {
+      for (final remote in remoteRecords) {
+        final index = _webRecords.indexWhere((item) => item.id == remote.id);
+        if (index < 0) {
+          _webRecords.add(remote);
+          continue;
+        }
+        final local = _webRecords[index];
+        if (remote.updatedAt.isAfter(local.updatedAt)) {
+          _webRecords[index] = remote;
+        }
+      }
+      return;
+    }
+    await _database!.transaction((txn) async {
+      for (final remote in remoteRecords) {
+        final rows = await txn.query(
+          'records',
+          where: 'id = ?',
+          whereArgs: <Object?>[remote.id],
+          limit: 1,
+        );
+        final shouldUseRemote =
+            rows.isEmpty ||
+            remote.updatedAt.isAfter(
+              LifeRecord.fromDatabase(rows.first).updatedAt,
+            );
+        if (!shouldUseRemote) continue;
+        await txn.insert(
+          'records',
+          remote.toDatabase(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        await txn.delete(
+          'sync_queue',
+          where: 'record_id = ?',
+          whereArgs: <Object?>[remote.id],
+        );
+      }
     });
   }
 

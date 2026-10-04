@@ -31,9 +31,12 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/dist/
 
 # Secrets and generated local data
 .env
+supabase.local.json
+.supabase-schema-success.png
 *.db
 *.sqlite
 exports/

@@ -39,6 +39,29 @@ void main() {
       expect(completed.isDone, isTrue);
       expect(completed.title, task.title);
     });
+
+    test('round-trips through the Supabase sync envelope', () {
+      final original = LifeRecord(
+        id: 'fbe2df44-7d34-44d8-8618-04bda4d75170',
+        type: RecordType.water,
+        title: 'Water',
+        occurredAt: DateTime.parse('2026-10-04T06:30:00+05:30'),
+        createdAt: DateTime.parse('2026-10-04T01:00:00Z'),
+        updatedAt: DateTime.parse('2026-10-04T01:05:00Z'),
+        value: 500,
+        unit: 'ml',
+        details: const <String, dynamic>{'source': 'quick_add'},
+      );
+
+      final restored = LifeRecord.fromCloudJson(original.toCloudJson());
+
+      expect(restored.id, original.id);
+      expect(restored.value, 500);
+      expect(restored.details['source'], 'quick_add');
+      expect(restored.updatedAt, original.updatedAt);
+      expect(restored.syncState, 'synced');
+      expect(original.toCloudJson().containsKey('sync_state'), isFalse);
+    });
   });
 
   test('settings JSON keeps user targets and privacy mode', () {

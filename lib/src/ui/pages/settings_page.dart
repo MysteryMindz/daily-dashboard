@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../state/app_controller.dart';
@@ -157,8 +158,10 @@ class SettingsPage extends ConsumerWidget {
               ),
               subtitle: Text(
                 cloudReady
-                    ? 'Sign in to sync this device. Local changes remain available offline.'
-                    : 'All features work locally. Add SUPABASE_URL and SUPABASE_ANON_KEY at build time to enable accounts and sync.',
+                    ? c.cloudSignedIn
+                          ? 'Signed in as ${Supabase.instance.client.auth.currentUser?.email ?? 'your account'}. Local changes remain available offline.'
+                          : 'Sign in to sync this device. Local changes remain available offline.'
+                    : 'All features work locally. Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY at build time to enable accounts and sync.',
               ),
               trailing: cloudReady
                   ? OutlinedButton(
@@ -167,14 +170,37 @@ class SettingsPage extends ConsumerWidget {
                     )
                   : null,
             ),
-            if (cloudReady && Supabase.instance.client.auth.currentUser != null)
+            if (cloudReady && c.cloudSignedIn)
+              ListTile(
+                leading: const Icon(Icons.sync),
+                title: Text(c.syncing ? 'Syncing…' : 'Sync now'),
+                subtitle: Text(
+                  c.syncError != null
+                      ? 'Last attempt needs attention: ${c.syncError}'
+                      : c.lastSyncAt == null
+                      ? 'Waiting for the first sync'
+                      : 'Last synced ${DateFormat('d MMM, h:mm a').format(c.lastSyncAt!.toLocal())}',
+                ),
+                trailing: c.syncing
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.chevron_right),
+                onTap: c.syncing ? null : c.syncNow,
+              ),
+            if (cloudReady && c.cloudSignedIn)
               ListTile(
                 leading: const Icon(Icons.logout),
                 title: const Text('Sign out'),
                 subtitle: Text(
                   Supabase.instance.client.auth.currentUser?.email ?? '',
                 ),
-                onTap: () => Supabase.instance.client.auth.signOut(),
+                onTap: () async {
+                  await Supabase.instance.client.auth.signOut();
+                  c.cloudSessionChanged();
+                },
               ),
             const ListTile(
               leading: Icon(Icons.delete_forever_outlined),

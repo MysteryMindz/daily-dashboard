@@ -3,7 +3,12 @@ $projectRoot = Resolve-Path (Join-Path $PSScriptRoot '..')
 $flutter = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\work\flutter-sdk\bin\flutter.bat')
 Push-Location $projectRoot
 try {
-  & $flutter run -d chrome
+  $flutterArgs = @('run', '-d', 'chrome')
+  $cloudConfig = Join-Path $projectRoot 'supabase.local.json'
+  if (Test-Path $cloudConfig) {
+    $flutterArgs += "--dart-define-from-file=$cloudConfig"
+  }
+  & $flutter @flutterArgs
 } finally {
   Pop-Location
 }

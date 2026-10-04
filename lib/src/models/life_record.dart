@@ -86,6 +86,7 @@ class LifeRecord {
   LifeRecord copyWith({
     String? title,
     DateTime? occurredAt,
+    DateTime? updatedAt,
     double? value,
     String? unit,
     String? note,
@@ -101,7 +102,7 @@ class LifeRecord {
     title: title ?? this.title,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt,
-    updatedAt: DateTime.now().toUtc(),
+    updatedAt: updatedAt ?? DateTime.now().toUtc(),
     value: value ?? this.value,
     unit: unit ?? this.unit,
     note: note ?? this.note,
@@ -137,6 +138,45 @@ class LifeRecord {
     'is_archived': isArchived,
     'details': details,
   };
+
+  Map<String, dynamic> toCloudJson() => <String, dynamic>{
+    'id': id,
+    'type': type,
+    'title': title,
+    'occurred_at': occurredAt.toUtc().toIso8601String(),
+    'created_at': createdAt.toUtc().toIso8601String(),
+    'updated_at': updatedAt.toUtc().toIso8601String(),
+    'value': value,
+    'unit': unit,
+    'note': note,
+    'is_done': isDone,
+    'is_archived': isArchived,
+    'color': color,
+    'details': details,
+    'deleted_at': deletedAt?.toUtc().toIso8601String(),
+  };
+
+  factory LifeRecord.fromCloudJson(Map<String, dynamic> json) => LifeRecord(
+    id: json['id']! as String,
+    type: json['type']! as String,
+    title: json['title']! as String,
+    occurredAt: DateTime.parse(json['occurred_at']! as String).toLocal(),
+    createdAt: DateTime.parse(json['created_at']! as String),
+    updatedAt: DateTime.parse(json['updated_at']! as String),
+    value: (json['value'] as num?)?.toDouble(),
+    unit: json['unit'] as String?,
+    note: json['note'] as String? ?? '',
+    isDone: json['is_done'] as bool? ?? false,
+    isArchived: json['is_archived'] as bool? ?? false,
+    color: json['color'] as int?,
+    details: Map<String, dynamic>.from(
+      json['details'] as Map? ?? const <String, dynamic>{},
+    ),
+    deletedAt: json['deleted_at'] == null
+        ? null
+        : DateTime.parse(json['deleted_at']! as String),
+    syncState: 'synced',
+  );
 
   factory LifeRecord.fromDatabase(Map<String, Object?> map) => LifeRecord(
     id: map['id']! as String,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -10,6 +11,7 @@ import 'package:universal_io/io.dart';
 import '../data/local_store.dart';
 import '../models/life_record.dart';
 import '../services/notification_service.dart';
+import '../services/sync_service.dart';
 
 final localStoreProvider = Provider<LocalStore>((ref) => LocalStore());
 final notificationServiceProvider = Provider<NotificationService>(
@@ -30,15 +32,26 @@ class AppController extends ChangeNotifier {
   final LocalStore _store;
   final NotificationService _notifications;
   final Uuid _uuid = const Uuid();
+  SyncService _syncService = DisabledSyncService();
+  Timer? _syncTimer;
   List<LifeRecord> _records = <LifeRecord>[];
   AppSettings _settings = const AppSettings();
   bool _loading = true;
+  bool _initialized = false;
+  bool _syncing = false;
+  bool _syncRequested = false;
   String? _error;
+  String? _syncError;
+  DateTime? _lastSyncAt;
 
   List<LifeRecord> get records => List<LifeRecord>.unmodifiable(_records);
   AppSettings get settings => _settings;
   bool get loading => _loading;
+  bool get syncing => _syncing;
+  bool get cloudSignedIn => _syncService.enabled;
   String? get error => _error;
+  String? get syncError => _syncError;
+  DateTime? get lastSyncAt => _lastSyncAt;
 
   Future<void> initialize() async {
     try {
@@ -46,10 +59,63 @@ class AppController extends ChangeNotifier {
       await _notifications.initialize();
       _settings = await _store.loadSettings();
       _records = await _store.allRecords();
+      _initialized = true;
     } catch (error) {
       _error = error.toString();
     } finally {
       _loading = false;
+      notifyListeners();
+      if (_syncService.enabled) unawaited(syncNow());
+    }
+  }
+
+  void configureSync(SyncService service) {
+    _syncService = service;
+    _syncTimer?.cancel();
+    _syncTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => unawaited(syncNow()),
+    );
+    notifyListeners();
+    if (_initialized && service.enabled) unawaited(syncNow());
+  }
+
+  void cloudSessionChanged() {
+    notifyListeners();
+    if (_syncService.enabled) unawaited(syncNow());
+  }
+
+  Future<void> syncNow() async {
+    if (!_initialized || !_syncService.enabled) return;
+    if (_syncing) {
+      _syncRequested = true;
+      return;
+    }
+    _syncing = true;
+    _syncError = null;
+    notifyListeners();
+    try {
+      do {
+        _syncRequested = false;
+        final remote = await _syncService.pull();
+        await _store.mergeRemoteRecords(remote);
+        final pending = await _store.pendingRecords();
+        for (final record in pending) {
+          try {
+            await _syncService.push(record);
+            await _store.markSynced(record.id);
+          } catch (error) {
+            await _store.recordSyncFailure(record.id, error);
+            _syncError = error.toString();
+          }
+        }
+        _records = await _store.allRecords();
+        _lastSyncAt = DateTime.now();
+      } while (_syncRequested && _syncService.enabled);
+    } catch (error) {
+      _syncError = error.toString();
+    } finally {
+      _syncing = false;
       notifyListeners();
     }
   }
@@ -112,6 +178,7 @@ class AppController extends ChangeNotifier {
     }
     notifyListeners();
     await _store.saveRecord(record);
+    if (_syncService.enabled) unawaited(syncNow());
     if (scheduleNotification && _settings.notificationsEnabled) {
       await _notifications.schedule(
         id: record.id.hashCode & 0x7fffffff,
@@ -132,6 +199,7 @@ class AppController extends ChangeNotifier {
     _records.removeWhere((item) => item.id == record.id);
     notifyListeners();
     await _store.saveRecord(record.copyWith(deletedAt: DateTime.now().toUtc()));
+    if (_syncService.enabled) unawaited(syncNow());
     await _notifications.cancel(record.id.hashCode & 0x7fffffff);
   }
 
@@ -208,4 +276,10 @@ class AppController extends ChangeNotifier {
   static String _csv(String value) => '"${value.replaceAll('"', '""')}"';
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    super.dispose();
+  }
 }
