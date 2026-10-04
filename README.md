@@ -88,7 +88,7 @@ The installable file is created at `build\app\outputs\flutter-apk\app-release.ap
 & '..\..\work\android-sdk\platform-tools\adb.exe' install -r '.\build\app\outputs\flutter-apk\app-release.apk'
 ```
 
-For this workspace, the ready-to-transfer copy is `dist\DailyDashboard-Android-v1.0.1.apk`. It is signed for personal sideloading, not Play Store publication. Version 1.0.1 includes the Android release Internet permission required for Supabase sign-in and sync.
+For this workspace, the ready-to-transfer copy is `dist\DailyDashboard-Android-v1.0.2.apk`. It is signed for personal sideloading, not Play Store publication. Version 1.0.2 includes the Android release Internet permission and the embedded Supabase configuration required for sign-in and sync.
 
 ## Connect Supabase
 

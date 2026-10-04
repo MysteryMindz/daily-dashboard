@@ -17,7 +17,7 @@ Updated: 2026-10-04 (Asia/Calcutta)
 - Tests: **5 passed**
 - Release web build: **succeeded** (`build/web`)
 - Release Windows build: **succeeded** (`build/windows/x64/runner/Release/daily_dashboard.exe`)
-- Release Android APK build: **succeeded** (`dist/DailyDashboard-Android-v1.0.1.apk`, 61.7 MB); the packaged manifest was verified to include `android.permission.INTERNET` for Supabase sign-in and sync
+- Release Android APK build: **succeeded** (`dist/DailyDashboard-Android-v1.0.2.apk`, 61.7 MB); the packaged manifest includes `android.permission.INTERNET`, and the release was built with the local Supabase configuration for sign-in and sync
 - Android toolchain: **installed and verified** (SDK/API 36, build-tools 36.0.0, NDK 28.2, Java 17, licenses accepted)
 - Live Supabase migration: **applied successfully** to the configured DailyDashboard project
 - Supabase REST verification: **HTTP 200** for `app_records` with anonymous access correctly returning no RLS-visible rows
