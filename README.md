@@ -18,7 +18,7 @@ DailyDashboard is a standalone, private, manual daily-life tracker built with Fl
 - JSON full backup and CSV export for key modules
 - Light, dark, and system themes; units, currency, week start, daily targets, and notification preferences
 - SQLite persistence on Android/Windows with a pending-change sync queue
-- Supabase email/password Auth, automatic pull/merge/push sync, last-write-wins conflict handling, normalized SQL migration, indexes, triggers, and owner-only RLS
+- Supabase email/password Auth, automatic pull/merge/push sync for records and shared settings, last-write-wins conflict handling, normalized SQL migration, indexes, triggers, and owner-only RLS
 
 ## Architecture
 
@@ -73,6 +73,8 @@ To rebuild it after changing code:
 
 The build script automatically uses a temporary short drive path when needed to avoid Windows' legacy 260-character native-linker limit.
 
+The ready-to-extract Windows package is `dist\DailyDashboard-Windows-x64-v1.1.0.zip`.
+
 ### Android
 
 The workspace includes a configured Android command-line SDK. Build the APK with:
@@ -88,7 +90,7 @@ The installable file is created at `build\app\outputs\flutter-apk\app-release.ap
 & '..\..\work\android-sdk\platform-tools\adb.exe' install -r '.\build\app\outputs\flutter-apk\app-release.apk'
 ```
 
-For this workspace, the ready-to-transfer copy is `dist\DailyDashboard-Android-v1.0.2.apk`. It is signed for personal sideloading, not Play Store publication. Version 1.0.2 includes the Android release Internet permission and the embedded Supabase configuration required for sign-in and sync.
+For this workspace, the ready-to-transfer copy is `dist\DailyDashboard-Android-v1.1.0.apk`. It is signed for personal sideloading, not Play Store publication. Version 1.1.0 synchronizes activity records and shared settings—including all daily targets—between signed-in devices.
 
 ## Connect Supabase
 

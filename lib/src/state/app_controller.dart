@@ -73,7 +73,7 @@ class AppController extends ChangeNotifier {
     _syncService = service;
     _syncTimer?.cancel();
     _syncTimer = Timer.periodic(
-      const Duration(minutes: 1),
+      const Duration(seconds: 15),
       (_) => unawaited(syncNow()),
     );
     notifyListeners();
@@ -108,6 +108,11 @@ class AppController extends ChangeNotifier {
             await _store.recordSyncFailure(record.id, error);
             _syncError = error.toString();
           }
+        }
+        try {
+          await _syncSettings();
+        } catch (error) {
+          _syncError = error.toString();
         }
         _records = await _store.allRecords();
         _lastSyncAt = DateTime.now();
@@ -206,7 +211,66 @@ class AppController extends ChangeNotifier {
   Future<void> updateSettings(AppSettings value) async {
     _settings = value;
     notifyListeners();
-    await _store.saveSettings(value);
+    await _store.saveSettings(value, updatedAt: DateTime.now().toUtc());
+    if (_syncService.enabled) unawaited(syncNow());
+  }
+
+  Future<void> _syncSettings() async {
+    var local = await _store.loadSettingsSnapshot();
+    final remote = await _syncService.pullSettings();
+
+    if (!local.exists) {
+      if (remote != null) {
+        final received = remote.settings.copyWith(
+          localOnly: _settings.localOnly,
+        );
+        await _store.saveSettings(
+          received,
+          updatedAt: remote.updatedAt,
+          pending: false,
+        );
+        _settings = received;
+        return;
+      }
+      final now = DateTime.now().toUtc();
+      local = SettingsSnapshot(
+        settings: _settings,
+        updatedAt: now,
+        pending: true,
+        exists: true,
+      );
+      await _store.saveSettings(_settings, updatedAt: now);
+    }
+
+    if (remote != null && remote.updatedAt.isAfter(local.updatedAt)) {
+      final received = remote.settings.copyWith(
+        localOnly: local.settings.localOnly,
+      );
+      await _store.saveSettings(
+        received,
+        updatedAt: remote.updatedAt,
+        pending: false,
+      );
+      _settings = received;
+      return;
+    }
+
+    final shouldPush =
+        remote == null ||
+        local.updatedAt.isAfter(remote.updatedAt) ||
+        local.pending;
+    if (!shouldPush) return;
+
+    final pushed = await _syncService.pushSettings(local);
+    final confirmed = pushed.settings.copyWith(
+      localOnly: local.settings.localOnly,
+    );
+    await _store.saveSettings(
+      confirmed,
+      updatedAt: pushed.updatedAt,
+      pending: false,
+    );
+    _settings = confirmed;
   }
 
   Future<bool> requestNotificationPermission() =>

@@ -17,6 +17,8 @@ abstract class SyncService {
   bool get enabled;
   Future<List<LifeRecord>> pull();
   Future<void> push(LifeRecord record);
+  Future<SettingsSnapshot?> pullSettings();
+  Future<SettingsSnapshot> pushSettings(SettingsSnapshot snapshot);
 }
 
 class DisabledSyncService implements SyncService {
@@ -26,6 +28,11 @@ class DisabledSyncService implements SyncService {
   Future<List<LifeRecord>> pull() async => const <LifeRecord>[];
   @override
   Future<void> push(LifeRecord record) async {}
+  @override
+  Future<SettingsSnapshot?> pullSettings() async => null;
+  @override
+  Future<SettingsSnapshot> pushSettings(SettingsSnapshot snapshot) async =>
+      snapshot;
 }
 
 class SupabaseSyncService implements SyncService {
@@ -55,5 +62,41 @@ class SupabaseSyncService implements SyncService {
       ...record.toCloudJson(),
       'user_id': client.auth.currentUser!.id,
     });
+  }
+
+  @override
+  Future<SettingsSnapshot?> pullSettings() async {
+    if (!enabled) return null;
+    final row = await client
+        .from('user_settings')
+        .select()
+        .eq('user_id', client.auth.currentUser!.id)
+        .maybeSingle();
+    if (row == null) return null;
+    return SettingsSnapshot(
+      settings: AppSettings.fromCloudJson(row),
+      updatedAt: DateTime.parse(row['updated_at']! as String).toUtc(),
+      pending: false,
+      exists: true,
+    );
+  }
+
+  @override
+  Future<SettingsSnapshot> pushSettings(SettingsSnapshot snapshot) async {
+    if (!enabled) return snapshot;
+    final row = await client
+        .from('user_settings')
+        .upsert(<String, dynamic>{
+          ...snapshot.settings.toCloudJson(),
+          'user_id': client.auth.currentUser!.id,
+        }, onConflict: 'user_id')
+        .select()
+        .single();
+    return SettingsSnapshot(
+      settings: AppSettings.fromCloudJson(row),
+      updatedAt: DateTime.parse(row['updated_at']! as String).toUtc(),
+      pending: false,
+      exists: true,
+    );
   }
 }

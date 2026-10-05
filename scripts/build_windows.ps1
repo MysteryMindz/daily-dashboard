@@ -32,6 +32,8 @@ try {
   $flutterArgs = @('build', 'windows', '--release')
   if (Test-Path $cloudConfig) {
     $flutterArgs += "--dart-define-from-file=$cloudConfig"
+  } else {
+    throw 'supabase.local.json is required for a cloud-enabled Windows release.'
   }
   & $flutter @flutterArgs
 } finally {

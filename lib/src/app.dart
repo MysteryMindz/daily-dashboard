@@ -16,14 +16,23 @@ class DailyDashboardApp extends ConsumerStatefulWidget {
   ConsumerState<DailyDashboardApp> createState() => _DailyDashboardAppState();
 }
 
-class _DailyDashboardAppState extends ConsumerState<DailyDashboardApp> {
+class _DailyDashboardAppState extends ConsumerState<DailyDashboardApp>
+    with WidgetsBindingObserver {
   bool _cloudInitialized = false;
   StreamSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (CloudConfig.configured) unawaited(_initializeCloud());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ref.read(appControllerProvider).syncNow());
+    }
   }
 
   Future<void> _initializeCloud() async {
@@ -47,6 +56,7 @@ class _DailyDashboardAppState extends ConsumerState<DailyDashboardApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _authSubscription?.cancel();
     super.dispose();
   }

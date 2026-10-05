@@ -12,6 +12,12 @@ class LocalStore {
   Database? _database;
   final List<LifeRecord> _webRecords = <LifeRecord>[];
   AppSettings _webSettings = const AppSettings();
+  DateTime _webSettingsUpdatedAt = DateTime.fromMillisecondsSinceEpoch(
+    0,
+    isUtc: true,
+  );
+  bool _webSettingsPending = false;
+  bool _webSettingsExist = false;
 
   Future<void> open() async {
     if (kIsWeb) return;
@@ -23,7 +29,7 @@ class LocalStore {
     await base.create(recursive: true);
     _database = await openDatabase(
       p.join(base.path, 'daily_dashboard.sqlite'),
-      version: 1,
+      version: 2,
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
         await db.execute('''
@@ -55,7 +61,8 @@ class LocalStore {
           CREATE TABLE settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL,
-            updated_at TEXT NOT NULL
+            updated_at TEXT NOT NULL,
+            sync_state TEXT NOT NULL DEFAULT 'pending'
           )
         ''');
         await db.execute('''
@@ -67,6 +74,13 @@ class LocalStore {
             last_error TEXT
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            "ALTER TABLE settings ADD COLUMN sync_state TEXT NOT NULL DEFAULT 'pending'",
+          );
+        }
       },
     );
   }
@@ -203,27 +217,60 @@ class LocalStore {
   }
 
   Future<AppSettings> loadSettings() async {
-    if (kIsWeb) return _webSettings;
+    return (await loadSettingsSnapshot()).settings;
+  }
+
+  Future<SettingsSnapshot> loadSettingsSnapshot() async {
+    if (kIsWeb) {
+      return SettingsSnapshot(
+        settings: _webSettings,
+        updatedAt: _webSettingsUpdatedAt,
+        pending: _webSettingsPending,
+        exists: _webSettingsExist,
+      );
+    }
     final rows = await _database!.query(
       'settings',
       where: 'key = ?',
       whereArgs: <Object?>['app'],
     );
-    if (rows.isEmpty) return const AppSettings();
-    return AppSettings.fromJson(
-      jsonDecode(rows.first['value']! as String) as Map<String, dynamic>,
+    if (rows.isEmpty) {
+      return SettingsSnapshot(
+        settings: const AppSettings(),
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        pending: false,
+        exists: false,
+      );
+    }
+    final row = rows.first;
+    return SettingsSnapshot(
+      settings: AppSettings.fromJson(
+        jsonDecode(row['value']! as String) as Map<String, dynamic>,
+      ),
+      updatedAt: DateTime.parse(row['updated_at']! as String).toUtc(),
+      pending: row['sync_state'] != 'synced',
+      exists: true,
     );
   }
 
-  Future<void> saveSettings(AppSettings settings) async {
+  Future<void> saveSettings(
+    AppSettings settings, {
+    DateTime? updatedAt,
+    bool pending = true,
+  }) async {
+    final savedAt = (updatedAt ?? DateTime.now()).toUtc();
     if (kIsWeb) {
       _webSettings = settings;
+      _webSettingsUpdatedAt = savedAt;
+      _webSettingsPending = pending;
+      _webSettingsExist = true;
       return;
     }
     await _database!.insert('settings', <String, Object?>{
       'key': 'app',
       'value': jsonEncode(settings.toJson()),
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
+      'updated_at': savedAt.toIso8601String(),
+      'sync_state': pending ? 'pending' : 'synced',
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 

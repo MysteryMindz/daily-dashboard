@@ -1,6 +1,6 @@
 # DailyDashboard build status
 
-Updated: 2026-10-04 (Asia/Calcutta)
+Updated: 2026-10-05 (Asia/Calcutta)
 
 ## Verified complete in this repository
 
@@ -11,13 +11,13 @@ Updated: 2026-10-04 (Asia/Calcutta)
 - Persistent SQLite database for Android/Windows plus sync queue; in-memory compatibility mode on web
 - Central local notification service and Android manifest permissions/boot receivers
 - JSON backup and module CSV export service
-- Supabase initialization, email/password auth UI, and automatic offline queue pull/merge/push sync
+- Supabase initialization, email/password auth UI, automatic offline queue pull/merge/push sync, and last-write-wins shared-settings sync
 - Complete normalized cloud migration for every requested domain table, timestamps, useful indexes, triggers, and owner-only RLS
 - Analyzer: **No issues found**
-- Tests: **5 passed**
+- Tests: **6 passed**
 - Release web build: **succeeded** (`build/web`)
-- Release Windows build: **succeeded** (`build/windows/x64/runner/Release/daily_dashboard.exe`)
-- Release Android APK build: **succeeded** (`dist/DailyDashboard-Android-v1.0.2.apk`, 61.7 MB); the packaged manifest includes `android.permission.INTERNET`, and the release was built with the local Supabase configuration for sign-in and sync
+- Release Windows build: **succeeded** (`dist/DailyDashboard-Windows-x64-v1.1.0.zip`); version and embedded Supabase configuration verified
+- Release Android APK build: **succeeded** (`dist/DailyDashboard-Android-v1.1.0.apk`, 61.7 MB); the packaged manifest includes `android.permission.INTERNET`, and the release includes the configured Supabase project
 - Android toolchain: **installed and verified** (SDK/API 36, build-tools 36.0.0, NDK 28.2, Java 17, licenses accepted)
 - Live Supabase migration: **applied successfully** to the configured DailyDashboard project
 - Supabase REST verification: **HTTP 200** for `app_records` with anonymous access correctly returning no RLS-visible rows
@@ -28,7 +28,7 @@ Updated: 2026-10-04 (Asia/Calcutta)
 
 - Repeat rules, reminder offsets, gym sets, foods/meals, habit schedules, routine items, and custom tracker definitions are captured and editable, but their advanced V2 engines/editors are not yet fully normalized in the local client.
 - The V1 cloud adapter uses the `app_records` sync envelope while the normalized domain tables remain available for deeper per-module repositories.
-- Last-write-wins, queued retries, remote pulls, deletion propagation, and auth-state refresh are implemented. A real two-device user-flow check still requires the user to create/sign in to their account on both devices.
+- Last-write-wins, queued retries, remote pulls, deletion propagation, auth-state refresh, 15-second foreground polling, and resume-time sync are implemented. The user must install v1.1.0 and remain signed in on both devices for the final real-device check.
 - Exact alarm behavior is OS-dependent. Windows scheduled notifications are unavailable in this V1.
 - Import is deferred; exports are versioned for a future importer.
 - Account deletion needs a secure Supabase Edge Function after the project exists.
@@ -36,8 +36,7 @@ Updated: 2026-10-04 (Asia/Calcutta)
 
 ## Remaining machine/account steps
 
-- Create or sign in to a DailyDashboard account from Settings on each device to activate private cloud sync.
-- Authenticated two-device sync cannot be exercised until that user account exists.
+- Install v1.1.0 on both devices and sign in to the same DailyDashboard account to activate settings and record sync.
 - No Android phone was connected during the build. The APK is ready for manual transfer/install or ADB installation after USB debugging is enabled.
 - The personal-use APK currently uses Flutter's local debug signing key. A private long-term release key is required before Play Store distribution.
 

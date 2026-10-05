@@ -267,6 +267,19 @@ class AppSettings {
     'localOnly': localOnly,
   };
 
+  Map<String, dynamic> toCloudJson() => <String, dynamic>{
+    'theme': themeMode,
+    'currency': currency,
+    'metric_units': metricUnits,
+    'week_starts_monday': weekStartsMonday,
+    'notifications_enabled': notificationsEnabled,
+    'water_target_ml': waterTargetMl,
+    'calorie_target': calorieTarget,
+    'protein_target': proteinTarget,
+    'carbs_target': carbsTarget,
+    'fat_target': fatTarget,
+  };
+
   factory AppSettings.fromJson(Map<String, dynamic> json) => AppSettings(
     themeMode: json['themeMode'] as String? ?? 'system',
     currency: json['currency'] as String? ?? 'INR',
@@ -280,4 +293,37 @@ class AppSettings {
     notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
     localOnly: json['localOnly'] as bool? ?? true,
   );
+
+  factory AppSettings.fromCloudJson(Map<String, dynamic> json) => AppSettings(
+    themeMode: json['theme'] as String? ?? 'system',
+    currency: json['currency'] as String? ?? 'INR',
+    metricUnits: json['metric_units'] as bool? ?? true,
+    weekStartsMonday: json['week_starts_monday'] as bool? ?? true,
+    waterTargetMl: _cloudInt(json['water_target_ml'], 2500),
+    calorieTarget: _cloudInt(json['calorie_target'], 2200),
+    proteinTarget: _cloudInt(json['protein_target'], 120),
+    carbsTarget: _cloudInt(json['carbs_target'], 250),
+    fatTarget: _cloudInt(json['fat_target'], 70),
+    notificationsEnabled: json['notifications_enabled'] as bool? ?? true,
+  );
+
+  static int _cloudInt(Object? value, int fallback) => switch (value) {
+    num number => number.toInt(),
+    String text => int.tryParse(text) ?? fallback,
+    _ => fallback,
+  };
+}
+
+class SettingsSnapshot {
+  const SettingsSnapshot({
+    required this.settings,
+    required this.updatedAt,
+    required this.pending,
+    required this.exists,
+  });
+
+  final AppSettings settings;
+  final DateTime updatedAt;
+  final bool pending;
+  final bool exists;
 }

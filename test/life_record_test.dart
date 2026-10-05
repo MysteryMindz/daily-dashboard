@@ -75,4 +75,35 @@ void main() {
     expect(restored.waterTargetMl, 3000);
     expect(restored.localOnly, isFalse);
   });
+
+  test('settings round-trip through the Supabase column shape', () {
+    const settings = AppSettings(
+      themeMode: 'dark',
+      currency: 'USD',
+      metricUnits: false,
+      weekStartsMonday: false,
+      waterTargetMl: 3200,
+      calorieTarget: 2450,
+      proteinTarget: 150,
+      carbsTarget: 280,
+      fatTarget: 80,
+      notificationsEnabled: false,
+      localOnly: false,
+    );
+
+    final cloud = settings.toCloudJson();
+    final restored = AppSettings.fromCloudJson(cloud);
+
+    expect(restored.themeMode, 'dark');
+    expect(restored.currency, 'USD');
+    expect(restored.metricUnits, isFalse);
+    expect(restored.weekStartsMonday, isFalse);
+    expect(restored.waterTargetMl, 3200);
+    expect(restored.calorieTarget, 2450);
+    expect(restored.proteinTarget, 150);
+    expect(restored.carbsTarget, 280);
+    expect(restored.fatTarget, 80);
+    expect(restored.notificationsEnabled, isFalse);
+    expect(cloud.containsKey('localOnly'), isFalse);
+  });
 }
