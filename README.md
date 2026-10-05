@@ -11,7 +11,7 @@ DailyDashboard is a standalone, private, manual daily-life tracker built with Fl
 - Searchable, pinned, tagged, archiveable plain/checklist notes
 - Weight/body, gym, nutrition/macros, water, sleep, habits, routines, and custom tracker logging/history
 - Exercise library, workout templates, repeat-last-workout action, volume/PR metadata
-- Saved foods and meal templates
+- Reusable saved foods with per-serving macros, plus meal templates that combine saved foods and log a complete meal in one action
 - Expenses/income/transfers, budgets, categories, subscriptions, totals, and charts
 - Journal entries with related same-day data
 - Global search, weekly/monthly deterministic summaries, and charts
@@ -73,7 +73,7 @@ To rebuild it after changing code:
 
 The build script automatically uses a temporary short drive path when needed to avoid Windows' legacy 260-character native-linker limit.
 
-The ready-to-extract Windows package is `dist\DailyDashboard-Windows-x64-v1.1.0.zip`.
+The ready-to-extract Windows package is `dist\DailyDashboard-Windows-x64-v1.2.0.zip`.
 
 ### Android
 
@@ -90,7 +90,7 @@ The installable file is created at `build\app\outputs\flutter-apk\app-release.ap
 & '..\..\work\android-sdk\platform-tools\adb.exe' install -r '.\build\app\outputs\flutter-apk\app-release.apk'
 ```
 
-For this workspace, the ready-to-transfer copy is `dist\DailyDashboard-Android-v1.1.0.apk`. It is signed for personal sideloading, not Play Store publication. Version 1.1.0 synchronizes activity records and shared settings—including all daily targets—between signed-in devices.
+For this workspace, the ready-to-transfer copy is `dist\DailyDashboard-Android-v1.2.0.apk`. It is signed for personal sideloading, not Play Store publication. Version 1.2.0 synchronizes activity records, saved foods, meal templates, and shared settings—including all daily targets—between signed-in devices.
 
 ## Connect Supabase
 
@@ -132,4 +132,4 @@ Local data is stored under the operating system's application-support directory 
 
 ## V1 follow-ups
 
-See `BUILD_STATUS.md` for the precise boundary. Important follow-ups are normalized per-module cloud repositories, true structured set-by-set workout editing, recurrence materialization, one-tap saved meal reuse, data import, Windows notifications, and biometric app lock. The current interfaces expose these areas without pretending account/platform-dependent work is finished.
+See `BUILD_STATUS.md` for the precise boundary. Important follow-ups are normalized per-module cloud repositories, true structured set-by-set workout editing, recurrence materialization, data import, Windows notifications, and biometric app lock. The current interfaces expose these areas without pretending account/platform-dependent work is finished.

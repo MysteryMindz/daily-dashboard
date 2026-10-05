@@ -10,6 +10,7 @@ import 'package:universal_io/io.dart';
 
 import '../data/local_store.dart';
 import '../models/life_record.dart';
+import '../models/nutrition.dart';
 import '../services/notification_service.dart';
 import '../services/sync_service.dart';
 
@@ -213,6 +214,65 @@ class AppController extends ChangeNotifier {
     notifyListeners();
     await _store.saveSettings(value, updatedAt: DateTime.now().toUtc());
     if (_syncService.enabled) unawaited(syncNow());
+  }
+
+  NutritionMacros nutritionForDay(DateTime day) => _records
+      .where(
+        (record) =>
+            record.type == RecordType.food && _sameDay(record.occurredAt, day),
+      )
+      .fold(
+        const NutritionMacros(),
+        (total, record) => total + NutritionMacros.fromRecord(record),
+      );
+
+  Future<void> logSavedFood(
+    LifeRecord savedFood, {
+    required double servings,
+    required String mealType,
+  }) async {
+    final totals = NutritionMacros.fromRecord(savedFood).scaled(servings);
+    await save(
+      draft(
+        type: RecordType.food,
+        title: savedFood.title,
+        value: totals.calories,
+        unit: 'kcal',
+        details: <String, dynamic>{
+          ...totals.toDetails(),
+          'choice': mealType,
+          'meal_type': mealType,
+          'servings': servings,
+          'serving_label':
+              savedFood.details['serving_label']?.toString() ?? '1 serving',
+          'source_saved_food_id': savedFood.id,
+        },
+      ),
+    );
+  }
+
+  Future<void> logSavedMeal(
+    LifeRecord template, {
+    required double servings,
+    required String mealType,
+  }) async {
+    final totals = NutritionMacros.fromRecord(template).scaled(servings);
+    await save(
+      draft(
+        type: RecordType.food,
+        title: template.title,
+        value: totals.calories,
+        unit: 'kcal',
+        details: <String, dynamic>{
+          ...totals.toDetails(),
+          'choice': mealType,
+          'meal_type': mealType,
+          'servings': servings,
+          'source_meal_template_id': template.id,
+          'template_items': template.details['items'] ?? const <dynamic>[],
+        },
+      ),
+    );
   }
 
   Future<void> _syncSettings() async {

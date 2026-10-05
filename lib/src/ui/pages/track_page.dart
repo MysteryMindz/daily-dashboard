@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/life_record.dart';
+import '../../models/nutrition.dart';
 import '../../state/app_controller.dart';
 import '../common.dart';
 import '../record_editor.dart';
@@ -111,7 +112,7 @@ class _TrackOverview extends ConsumerWidget {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: columns == 4 ? 1.45 : 1.25,
+              childAspectRatio: columns == 4 ? 1.45 : 1.1,
               children: <Widget>[
                 MetricCard(
                   icon: Icons.monitor_weight_outlined,
@@ -330,10 +331,9 @@ class _NutritionTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.watch(appControllerProvider);
     final now = DateTime.now();
-    final calories = c.totalForDay(RecordType.food, now);
-    final protein = c.detailTotalForDay(RecordType.food, 'secondary', now);
-    final carbs = c.detailTotalForDay(RecordType.food, 'third', now);
-    final fat = c.detailTotalForDay(RecordType.food, 'fourth', now);
+    final nutrition = c.nutritionForDay(now);
+    final savedFoods = c.byType(RecordType.foodLibrary);
+    final mealTemplates = c.byType(RecordType.savedMeal);
     return ListView(
       children: <Widget>[
         Wrap(
@@ -349,12 +349,12 @@ class _NutritionTab extends ConsumerWidget {
               onPressed: () =>
                   showRecordEditor(context, RecordType.foodLibrary),
               icon: const Icon(Icons.bookmark_add_outlined),
-              label: const Text('Save food'),
+              label: const Text('Add saved food'),
             ),
             OutlinedButton.icon(
               onPressed: () => showRecordEditor(context, RecordType.savedMeal),
               icon: const Icon(Icons.restaurant_menu_rounded),
-              label: const Text('Meal template'),
+              label: const Text('New meal template'),
             ),
           ],
         ),
@@ -373,28 +373,28 @@ class _NutritionTab extends ConsumerWidget {
                 const SizedBox(height: 14),
                 _ProgressLine(
                   label: 'Calories',
-                  value: calories,
+                  value: nutrition.calories,
                   target: c.settings.calorieTarget.toDouble(),
                   unit: 'kcal',
                   color: Colors.orange,
                 ),
                 _ProgressLine(
                   label: 'Protein',
-                  value: protein,
+                  value: nutrition.protein,
                   target: c.settings.proteinTarget.toDouble(),
                   unit: 'g',
                   color: Colors.red,
                 ),
                 _ProgressLine(
                   label: 'Carbs',
-                  value: carbs,
+                  value: nutrition.carbs,
                   target: c.settings.carbsTarget.toDouble(),
                   unit: 'g',
                   color: Colors.amber.shade700,
                 ),
                 _ProgressLine(
                   label: 'Fat',
-                  value: fat,
+                  value: nutrition.fat,
                   target: c.settings.fatTarget.toDouble(),
                   unit: 'g',
                   color: Colors.blueGrey,
@@ -402,6 +402,74 @@ class _NutritionTab extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: 'Saved foods',
+          trailing: IconButton(
+            tooltip: 'Add saved food',
+            onPressed: () => showRecordEditor(context, RecordType.foodLibrary),
+            icon: const Icon(Icons.add),
+          ),
+          child: savedFoods.isEmpty
+              ? EmptyState(
+                  icon: Icons.bookmark_add_outlined,
+                  title: 'Save foods you eat often',
+                  message: 'Store calories, macros and a default serving once, then log the food in a few taps.',
+                  action: FilledButton.icon(
+                    onPressed: () =>
+                        showRecordEditor(context, RecordType.foodLibrary),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add saved food'),
+                  ),
+                )
+              : Column(
+                  children: savedFoods
+                      .map(
+                        (food) => _NutritionPresetTile(
+                          preset: food,
+                          isMealTemplate: false,
+                        ),
+                      )
+                      .toList(),
+                ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: 'Meal templates',
+          trailing: IconButton(
+            tooltip: 'Create meal template',
+            onPressed: savedFoods.isEmpty
+                ? null
+                : () => showRecordEditor(context, RecordType.savedMeal),
+            icon: const Icon(Icons.add),
+          ),
+          child: mealTemplates.isEmpty
+              ? EmptyState(
+                  icon: Icons.restaurant_menu_rounded,
+                  title: 'Combine saved foods into a meal',
+                  message: savedFoods.isEmpty
+                      ? 'Add a saved food first. Templates calculate calories and macros from the foods you select.'
+                      : 'Create a reusable breakfast, lunch, dinner or snack and log the whole meal at once.',
+                  action: savedFoods.isEmpty
+                      ? null
+                      : FilledButton.icon(
+                          onPressed: () =>
+                              showRecordEditor(context, RecordType.savedMeal),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Create template'),
+                        ),
+                )
+              : Column(
+                  children: mealTemplates
+                      .map(
+                        (meal) => _NutritionPresetTile(
+                          preset: meal,
+                          isMealTemplate: true,
+                        ),
+                      )
+                      .toList(),
+                ),
         ),
         const SizedBox(height: 12),
         _RecordList(
@@ -413,6 +481,301 @@ class _NutritionTab extends ConsumerWidget {
         const SizedBox(height: 20),
       ],
     );
+  }
+}
+
+class _NutritionPresetTile extends ConsumerWidget {
+  const _NutritionPresetTile({
+    required this.preset,
+    required this.isMealTemplate,
+  });
+
+  final LifeRecord preset;
+  final bool isMealTemplate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final macros = NutritionMacros.fromRecord(preset);
+    final serving = isMealTemplate
+        ? '${mealTemplateItems(preset).length} foods'
+        : preset.details['serving_label']?.toString() ?? '1 serving';
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: Colors.orange.withValues(alpha: .12),
+        child: Icon(
+          isMealTemplate
+              ? Icons.restaurant_menu_rounded
+              : Icons.bookmark_outline_rounded,
+          color: Colors.orange.shade700,
+        ),
+      ),
+      title: Text(preset.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        '$serving · ${macros.calories.toStringAsFixed(0)} kcal · P ${macros.protein.toStringAsFixed(1)} · C ${macros.carbs.toStringAsFixed(1)} · F ${macros.fat.toStringAsFixed(1)}',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      onTap: () => _showNutritionPresetLogger(
+        context,
+        preset,
+        isMealTemplate: isMealTemplate,
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          IconButton.filledTonal(
+            tooltip: isMealTemplate ? 'Log meal' : 'Log food',
+            onPressed: () => _showNutritionPresetLogger(
+              context,
+              preset,
+              isMealTemplate: isMealTemplate,
+            ),
+            icon: const Icon(Icons.add),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'More actions',
+            onSelected: (action) async {
+              if (action == 'edit' && context.mounted) {
+                await showRecordEditor(context, preset.type, initial: preset);
+              }
+              if (action == 'delete' && context.mounted) {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: Text(
+                      'Delete ${isMealTemplate ? 'meal template' : 'saved food'}?',
+                    ),
+                    content: Text(
+                      isMealTemplate
+                          ? 'Existing nutrition logs will remain. This template will no longer be available for quick logging.'
+                          : 'Existing nutrition logs will remain. Meal templates keep a snapshot of this food, but it will no longer be available for new templates.',
+                    ),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const Text('Delete'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  await ref.read(appControllerProvider).delete(preset);
+                }
+              }
+            },
+            itemBuilder: (_) => const <PopupMenuEntry<String>>[
+              PopupMenuItem(value: 'edit', child: Text('Edit')),
+              PopupMenuItem(value: 'delete', child: Text('Delete')),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _showNutritionPresetLogger(
+  BuildContext context,
+  LifeRecord preset, {
+  required bool isMealTemplate,
+}) async {
+  final logger = _NutritionPresetLogger(
+    preset: preset,
+    isMealTemplate: isMealTemplate,
+  );
+  final bool? logged;
+  if (MediaQuery.sizeOf(context).width >= 700) {
+    logged = await showDialog<bool>(
+      context: context,
+      builder: (_) => Dialog(
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: logger,
+        ),
+      ),
+    );
+  } else {
+    logged = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => logger,
+    );
+  }
+  if (logged == true && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${preset.title} added to today’s nutrition.')),
+    );
+  }
+}
+
+class _NutritionPresetLogger extends ConsumerStatefulWidget {
+  const _NutritionPresetLogger({
+    required this.preset,
+    required this.isMealTemplate,
+  });
+
+  final LifeRecord preset;
+  final bool isMealTemplate;
+
+  @override
+  ConsumerState<_NutritionPresetLogger> createState() =>
+      _NutritionPresetLoggerState();
+}
+
+class _NutritionPresetLoggerState
+    extends ConsumerState<_NutritionPresetLogger> {
+  late String _mealType;
+  double _servings = 1;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _mealType =
+        widget.preset.details['meal_type']?.toString() ??
+        widget.preset.details['choice']?.toString() ??
+        'Snack';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final macros = NutritionMacros.fromRecord(widget.preset).scaled(_servings);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Log ${widget.preset.title}',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            widget.isMealTemplate
+                ? 'Add this reusable meal to today’s nutrition.'
+                : 'Choose how many default servings you had.',
+          ),
+          const SizedBox(height: 18),
+          DropdownButtonFormField<String>(
+            initialValue: _mealType,
+            decoration: const InputDecoration(labelText: 'Meal'),
+            items:
+                const <String>[
+                      'Breakfast',
+                      'Lunch',
+                      'Dinner',
+                      'Snack',
+                      'Custom',
+                    ]
+                    .map(
+                      (meal) =>
+                          DropdownMenuItem(value: meal, child: Text(meal)),
+                    )
+                    .toList(),
+            onChanged: _saving
+                ? null
+                : (value) => setState(() => _mealType = value!),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest
+                  .withValues(alpha: .55),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: <Widget>[
+                IconButton(
+                  tooltip: 'Decrease servings',
+                  onPressed: _saving || _servings <= .25
+                      ? null
+                      : () => setState(() => _servings -= .25),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+                Expanded(
+                  child: Column(
+                    children: <Widget>[
+                      Text(
+                        '${_servings.toStringAsFixed(_servings % 1 == 0 ? 0 : 2)}×',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        widget.isMealTemplate
+                            ? 'template quantity'
+                            : widget.preset.details['serving_label']
+                                      ?.toString() ??
+                                  'serving',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Increase servings',
+                  onPressed: _saving || _servings >= 20
+                      ? null
+                      : () => setState(() => _servings += .25),
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            '${macros.calories.toStringAsFixed(0)} kcal  •  P ${macros.protein.toStringAsFixed(1)} g  •  C ${macros.carbs.toStringAsFixed(1)} g  •  F ${macros.fat.toStringAsFixed(1)} g',
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _saving ? null : _log,
+              icon: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.add),
+              label: Text(_saving ? 'Adding…' : 'Add to today'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _log() async {
+    setState(() => _saving = true);
+    final controller = ref.read(appControllerProvider);
+    if (widget.isMealTemplate) {
+      await controller.logSavedMeal(
+        widget.preset,
+        servings: _servings,
+        mealType: _mealType,
+      );
+    } else {
+      await controller.logSavedFood(
+        widget.preset,
+        servings: _servings,
+        mealType: _mealType,
+      );
+    }
+    if (mounted) Navigator.pop(context, true);
   }
 }
 

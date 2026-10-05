@@ -12,23 +12,25 @@ Updated: 2026-10-05 (Asia/Calcutta)
 - Central local notification service and Android manifest permissions/boot receivers
 - JSON backup and module CSV export service
 - Supabase initialization, email/password auth UI, automatic offline queue pull/merge/push sync, and last-write-wins shared-settings sync
+- Reusable saved-food library with serving labels, default meal, calories, and macros; entries can be edited, deleted, or logged in scaled portions
+- Meal-template editor that combines saved foods, calculates totals live, preserves item snapshots, and logs a complete meal in one action
 - Complete normalized cloud migration for every requested domain table, timestamps, useful indexes, triggers, and owner-only RLS
 - Analyzer: **No issues found**
-- Tests: **6 passed**
+- Tests: **9 passed**
 - Release web build: **succeeded** (`build/web`)
-- Release Windows build: **succeeded** (`dist/DailyDashboard-Windows-x64-v1.1.0.zip`); version and embedded Supabase configuration verified
-- Release Android APK build: **succeeded** (`dist/DailyDashboard-Android-v1.1.0.apk`, 61.7 MB); the packaged manifest includes `android.permission.INTERNET`, and the release includes the configured Supabase project
+- Release Windows build: **succeeded** (`dist/DailyDashboard-Windows-x64-v1.2.0.zip`); product version `1.2.0+5` and embedded Supabase configuration verified
+- Release Android APK build: **succeeded** (`dist/DailyDashboard-Android-v1.2.0.apk`, 61.8 MB); version code `5`, `android.permission.INTERNET`, and the embedded Supabase configuration verified
 - Android toolchain: **installed and verified** (SDK/API 36, build-tools 36.0.0, NDK 28.2, Java 17, licenses accepted)
 - Live Supabase migration: **applied successfully** to the configured DailyDashboard project
 - Supabase REST verification: **HTTP 200** for `app_records` with anonymous access correctly returning no RLS-visible rows
-- Rendered runtime check: desktop and 390×844 phone layouts inspected
-- Real-flow check: Quick Add → Water → Save updated Today from 0 ml to 250 ml; no browser warnings/errors
+- Rendered runtime check: desktop and 390×844 phone layouts inspected; mobile dashboard/tracker overflow defects corrected
+- Real-flow check: saved food → meal template → scaled quick log updated the daily nutrition calories and all four macro totals
 
 ## Implemented as a usable V1, with deeper workflow work remaining
 
-- Repeat rules, reminder offsets, gym sets, foods/meals, habit schedules, routine items, and custom tracker definitions are captured and editable, but their advanced V2 engines/editors are not yet fully normalized in the local client.
+- Repeat rules, reminder offsets, gym sets, habit schedules, routine items, and custom tracker definitions are captured and editable, but their advanced V2 engines/editors are not yet fully normalized in the local client.
 - The V1 cloud adapter uses the `app_records` sync envelope while the normalized domain tables remain available for deeper per-module repositories.
-- Last-write-wins, queued retries, remote pulls, deletion propagation, auth-state refresh, 15-second foreground polling, and resume-time sync are implemented. The user must install v1.1.0 and remain signed in on both devices for the final real-device check.
+- Last-write-wins, queued retries, remote pulls, deletion propagation, auth-state refresh, 15-second foreground polling, and resume-time sync are implemented. The user must install v1.2.0 and remain signed in on both devices for the final real-device check.
 - Exact alarm behavior is OS-dependent. Windows scheduled notifications are unavailable in this V1.
 - Import is deferred; exports are versioned for a future importer.
 - Account deletion needs a secure Supabase Edge Function after the project exists.
@@ -36,7 +38,7 @@ Updated: 2026-10-05 (Asia/Calcutta)
 
 ## Remaining machine/account steps
 
-- Install v1.1.0 on both devices and sign in to the same DailyDashboard account to activate settings and record sync.
+- Install v1.2.0 on both devices and sign in to the same DailyDashboard account to activate settings, record, saved-food, and meal-template sync.
 - No Android phone was connected during the build. The APK is ready for manual transfer/install or ADB installation after USB debugging is enabled.
 - The personal-use APK currently uses Flutter's local debug signing key. A private long-term release key is required before Play Store distribution.
 

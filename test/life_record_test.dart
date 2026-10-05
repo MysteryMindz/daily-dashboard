@@ -1,4 +1,5 @@
 import 'package:daily_dashboard/src/models/life_record.dart';
+import 'package:daily_dashboard/src/models/nutrition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -105,5 +106,80 @@ void main() {
     expect(restored.fatTarget, 80);
     expect(restored.notificationsEnabled, isFalse);
     expect(cloud.containsKey('localOnly'), isFalse);
+  });
+
+  group('Nutrition presets', () {
+    test('saved food scales calories and macros by servings', () {
+      final food = LifeRecord(
+        id: 'food-1',
+        type: RecordType.foodLibrary,
+        title: 'Greek yogurt',
+        occurredAt: DateTime.utc(2026, 10, 5),
+        createdAt: DateTime.utc(2026, 10, 5),
+        updatedAt: DateTime.utc(2026, 10, 5),
+        value: 120,
+        unit: 'kcal',
+        details: const <String, dynamic>{
+          'protein_g': 18,
+          'carbs_g': 8,
+          'fat_g': 2,
+          'serving_label': '170 g tub',
+        },
+      );
+
+      final totals = NutritionMacros.fromRecord(food).scaled(1.5);
+
+      expect(totals.calories, 180);
+      expect(totals.protein, 27);
+      expect(totals.carbs, 12);
+      expect(totals.fat, 3);
+    });
+
+    test('meal template items serialize and calculate totals', () {
+      const item = MealTemplateItem(
+        foodId: 'food-1',
+        name: 'Oats',
+        servings: 2,
+        servingLabel: '40 g',
+        macrosPerServing: NutritionMacros(
+          calories: 150,
+          protein: 5,
+          carbs: 27,
+          fat: 3,
+        ),
+      );
+
+      final restored = MealTemplateItem.fromJson(item.toJson());
+      final totals = mealTemplateTotals(<MealTemplateItem>[restored]);
+
+      expect(restored.servingLabel, '40 g');
+      expect(totals.calories, 300);
+      expect(totals.protein, 10);
+      expect(totals.carbs, 54);
+      expect(totals.fat, 6);
+    });
+
+    test('legacy macro keys remain readable', () {
+      final food = LifeRecord(
+        id: 'legacy-food',
+        type: RecordType.food,
+        title: 'Legacy food',
+        occurredAt: DateTime.utc(2026, 10, 5),
+        createdAt: DateTime.utc(2026, 10, 5),
+        updatedAt: DateTime.utc(2026, 10, 5),
+        value: 200,
+        details: const <String, dynamic>{
+          'secondary': '12',
+          'third': '20',
+          'fourth': '7',
+        },
+      );
+
+      final macros = NutritionMacros.fromRecord(food);
+
+      expect(macros.protein, 12);
+      expect(macros.carbs, 20);
+      expect(macros.fat, 7);
+    });
   });
 }

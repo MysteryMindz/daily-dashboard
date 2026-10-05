@@ -238,19 +238,25 @@ class _DailyDashboardShellState extends State<DailyDashboardShell> {
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'DailyDashboard',
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    'Your day, remembered',
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'DailyDashboard',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      'Your day, remembered',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -262,17 +268,20 @@ class _DailyDashboardShellState extends State<DailyDashboardShell> {
               final active = _selected == entry.key;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 3),
-                child: ListTile(
-                  selected: active,
-                  selectedTileColor: Theme.of(context)
-                      .colorScheme
-                      .secondaryContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    selected: active,
+                    selectedTileColor: Theme.of(context)
+                        .colorScheme
+                        .secondaryContainer,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    leading: Icon(entry.value.icon),
+                    title: Text(entry.value.label),
+                    onTap: () => setState(() => _selected = entry.key),
                   ),
-                  leading: Icon(entry.value.icon),
-                  title: Text(entry.value.label),
-                  onTap: () => setState(() => _selected = entry.key),
                 ),
               );
             }).toList(),

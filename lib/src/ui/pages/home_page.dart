@@ -63,7 +63,7 @@ class HomePage extends ConsumerWidget {
               crossAxisCount: columns,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: columns == 1 ? 2.6 : 1.55,
+              childAspectRatio: columns == 1 ? 2.3 : 1.55,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               children: <Widget>[
