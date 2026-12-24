@@ -1,5 +1,15 @@
 # DailyDashboard
 
+**A local-first Flutter productivity and personal tracking app combining planning, notes, routines, manual logging and optional account synchronization in one workspace.**
+
+[Build status](BUILD_STATUS.md) · [Run locally](#run-locally)
+
+> **Project status:** V1 prototype: SQLite on Android/Windows, web compatibility mode, optional Supabase sync; final real-device sync verification and some deeper workflows remain open.
+
+![Illustrative DailyDashboard workflow: Log: Tasks / notes / records → Store: Local SQLite → Sync: Optional Supabase → Review: Summaries & export](docs/portfolio-flow.svg)
+
+<sub>Animated workflow illustration; not a recording or performance result.</sub>
+
 DailyDashboard is a standalone, private, manual daily-life tracker built with Flutter. It works offline first and can securely sync signed-in data through Supabase. It contains no AI, chatbot, Jarvis, bank integration, social network, or automatic recognition features.
 
 ## What works now
