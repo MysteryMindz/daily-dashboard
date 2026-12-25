@@ -136,10 +136,13 @@ class MetricCard extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            Text(
-              value,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ),
             const SizedBox(height: 3),
             Text(
@@ -216,6 +219,43 @@ class RecordTile extends ConsumerWidget {
       onTap: () => showRecordEditor(context, record.type, initial: record),
       trailing: PopupMenuButton<String>(
         onSelected: (value) async {
+          if (value == 'repeat') {
+            final entry = controller.draft(
+              type: record.type,
+              title: record.title,
+              value: record.value,
+              unit: record.unit,
+              note: record.note,
+              details: record.details,
+            );
+            await controller.save(entry);
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Logged ${record.title}'),
+                  action: SnackBarAction(
+                    label: 'Undo',
+                    onPressed: () => controller.delete(entry),
+                  ),
+                ),
+              );
+            }
+          }
+          if (value == 'tomorrow') {
+            final now = DateTime.now();
+            await controller.save(
+              record.copyWith(
+                occurredAt: DateTime(
+                  now.year,
+                  now.month,
+                  now.day + 1,
+                  record.occurredAt.hour,
+                  record.occurredAt.minute,
+                ),
+              ),
+              scheduleNotification: true,
+            );
+          }
           if (value == 'archive') await controller.archive(record);
           if (value == 'delete' && context.mounted) {
             final yes = await showDialog<bool>(
@@ -241,6 +281,24 @@ class RecordTile extends ConsumerWidget {
           }
         },
         itemBuilder: (_) => <PopupMenuEntry<String>>[
+          if ([
+            RecordType.water,
+            RecordType.food,
+            RecordType.workout,
+            RecordType.transaction,
+            RecordType.customEntry,
+          ].contains(record.type))
+            const PopupMenuItem(
+              value: 'repeat',
+              child: Text('Log again today'),
+            ),
+          if (record.type == RecordType.task &&
+              !record.isDone &&
+              !record.isArchived)
+            const PopupMenuItem(
+              value: 'tomorrow',
+              child: Text('Move to tomorrow'),
+            ),
           PopupMenuItem(
             value: 'archive',
             child: Text(record.isArchived ? 'Unarchive' : 'Archive'),

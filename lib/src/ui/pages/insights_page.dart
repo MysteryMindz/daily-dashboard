@@ -19,14 +19,19 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
   Widget build(BuildContext context) {
     final c = ref.watch(appControllerProvider);
     final end = DateTime.now();
-    final start = end.subtract(Duration(days: _days - 1));
-    final range = c.records
-        .where(
-          (r) => !r.occurredAt.isBefore(
-            DateTime(start.year, start.month, start.day),
-          ),
-        )
-        .toList();
+    final start = DateTime(end.year, end.month, end.day - _days + 1);
+    final range =
+        c.records
+            .where(
+              (r) =>
+                  !r.isArchived &&
+                  !r.occurredAt.isAfter(end) &&
+                  !r.occurredAt.isBefore(
+                    DateTime(start.year, start.month, start.day),
+                  ),
+            )
+            .toList()
+          ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
     final weights = range
         .where((r) => r.type == RecordType.weight && r.value != null)
         .toList();
@@ -64,7 +69,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
       children: <Widget>[
         PageHeader(
           title: 'Insights',
-          subtitle: 'Deterministic summaries from your own entries',
+          subtitle: 'Your last $_days days',
           action: SegmentedButton<int>(
             segments: const <ButtonSegment<int>>[
               ButtonSegment(value: 7, label: Text('7d')),
@@ -85,7 +90,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: columns == 4 ? 1.5 : 1.2,
+              mainAxisExtent: 180,
               children: <Widget>[
                 MetricCard(
                   icon: Icons.monitor_weight_outlined,
@@ -178,28 +183,33 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                       ),
                     ),
                   ),
-                  barGroups: List<BarChartGroupData>.generate(
-                    _days > 30 ? 30 : _days,
-                    (index) {
-                      final day = end.subtract(
-                        Duration(days: (_days > 30 ? 30 : _days) - index - 1),
-                      );
-                      final count = c.recordsForDay(day).length;
-                      return BarChartGroupData(
-                        x: index,
-                        barRods: <BarChartRodData>[
-                          BarChartRodData(
-                            toY: count.toDouble(),
-                            width: _days > 14 ? 5 : 14,
-                            color: Theme.of(context).colorScheme.primary,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(4),
-                            ),
+                  barGroups: List<BarChartGroupData>.generate(_days, (index) {
+                    final day = DateTime(
+                      start.year,
+                      start.month,
+                      start.day + index,
+                    );
+                    final count = range
+                        .where((r) => DateUtils.isSameDay(r.occurredAt, day))
+                        .length;
+                    return BarChartGroupData(
+                      x: index,
+                      barRods: <BarChartRodData>[
+                        BarChartRodData(
+                          toY: count.toDouble(),
+                          width: _days > 30
+                              ? 1.5
+                              : _days > 14
+                              ? 4
+                              : 14,
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(4),
                           ),
-                        ],
-                      );
-                    },
-                  ),
+                        ),
+                      ],
+                    );
+                  }),
                 ),
               ),
             ),

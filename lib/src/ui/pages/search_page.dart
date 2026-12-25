@@ -44,15 +44,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                     onSelected: (_) => setState(() => _type = null),
                   ),
                   const SizedBox(width: 7),
-                  ...<String>[
-                    RecordType.note,
-                    RecordType.task,
-                    RecordType.journal,
-                    RecordType.food,
-                    RecordType.workout,
-                    RecordType.transaction,
-                    RecordType.customEntry,
-                  ].expand(
+                  ...RecordType.all.expand(
                     (type) => <Widget>[
                       ChoiceChip(
                         label: Text(typeLabel(type)),
@@ -67,7 +59,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             ),
             const SizedBox(height: 10),
             Expanded(
-              child: _query.isEmpty
+              child: _query.trim().isEmpty && _type == null
                   ? const EmptyState(
                       icon: Icons.search_rounded,
                       title: 'Find anything quickly',

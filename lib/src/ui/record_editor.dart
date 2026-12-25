@@ -70,6 +70,7 @@ Color typeColor(BuildContext context, String type) {
 Future<void> showRecordEditor(
   BuildContext context,
   String type, {
+  DateTime? day,
   LifeRecord? initial,
 }) async {
   if (type == RecordType.savedMeal) {
@@ -84,7 +85,7 @@ Future<void> showRecordEditor(
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620, maxHeight: 820),
-          child: RecordEditor(type: type, initial: initial),
+          child: RecordEditor(type: type, initial: initial, day: day),
         ),
       ),
     );
@@ -95,15 +96,16 @@ Future<void> showRecordEditor(
       useSafeArea: true,
       builder: (_) => FractionallySizedBox(
         heightFactor: .94,
-        child: RecordEditor(type: type, initial: initial),
+        child: RecordEditor(type: type, initial: initial, day: day),
       ),
     );
   }
 }
 
 class RecordEditor extends ConsumerStatefulWidget {
-  const RecordEditor({super.key, required this.type, this.initial});
+  const RecordEditor({super.key, required this.type, this.day, this.initial});
   final String type;
+  final DateTime? day;
   final LifeRecord? initial;
 
   @override
@@ -146,7 +148,13 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
     _fifth = TextEditingController(
       text: record?.details['serving_label']?.toString() ?? '',
     );
-    _when = record?.occurredAt ?? DateTime.now();
+    final day = widget.day;
+    final now = DateTime.now();
+    _when =
+        record?.occurredAt ??
+        (day == null
+            ? now
+            : DateTime(day.year, day.month, day.day, now.hour, now.minute));
     _choice =
         record?.details['choice']?.toString() ?? _defaultChoice(widget.type);
     _flag = record?.details['flag'] as bool? ?? false;

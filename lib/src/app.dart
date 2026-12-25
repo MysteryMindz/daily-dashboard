@@ -2,67 +2,44 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'access.dart';
+import 'data/local_store.dart';
 import 'services/sync_service.dart';
 import 'state/app_controller.dart';
 import 'theme/app_theme.dart';
 import 'ui/shell.dart';
 
-class DailyDashboardApp extends ConsumerStatefulWidget {
+class DailyDashboardApp extends StatelessWidget {
   const DailyDashboardApp({super.key});
-
   @override
-  ConsumerState<DailyDashboardApp> createState() => _DailyDashboardAppState();
+  Widget build(BuildContext context) => AccessGate(
+    local: () => ProviderScope(
+      key: const ValueKey('offline'),
+      child: const _Workspace(),
+    ),
+    builder: (client, id) => ProviderScope(
+      key: ValueKey(id),
+      overrides: [
+        appControllerProvider.overrideWith((ref) {
+          final controller = AppController(
+            LocalStore(owner: id),
+            ref.read(notificationServiceProvider),
+          );
+          controller.configureSync(SupabaseSyncService(client, id));
+          unawaited(controller.initialize());
+          return controller;
+        }),
+      ],
+      child: const _Workspace(),
+    ),
+  );
 }
 
-class _DailyDashboardAppState extends ConsumerState<DailyDashboardApp>
-    with WidgetsBindingObserver {
-  bool _cloudInitialized = false;
-  StreamSubscription<AuthState>? _authSubscription;
-
+class _Workspace extends ConsumerWidget {
+  const _Workspace();
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    if (CloudConfig.configured) unawaited(_initializeCloud());
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      unawaited(ref.read(appControllerProvider).syncNow());
-    }
-  }
-
-  Future<void> _initializeCloud() async {
-    try {
-      await Supabase.initialize(
-        url: CloudConfig.url,
-        publishableKey: CloudConfig.publishableKey,
-      );
-      final client = Supabase.instance.client;
-      ref
-          .read(appControllerProvider)
-          .configureSync(SupabaseSyncService(client));
-      _authSubscription = client.auth.onAuthStateChange.listen((_) {
-        ref.read(appControllerProvider).cloudSessionChanged();
-      });
-      if (mounted) setState(() => _cloudInitialized = true);
-    } catch (_) {
-      if (mounted) setState(() => _cloudInitialized = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _authSubscription?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(appControllerProvider);
     final themeMode = switch (controller.settings.themeMode) {
       'light' => ThemeMode.light,
@@ -79,7 +56,7 @@ class _DailyDashboardAppState extends ConsumerState<DailyDashboardApp>
           ? const _LoadingScreen()
           : controller.error != null
           ? _ErrorScreen(message: controller.error!)
-          : DailyDashboardShell(cloudReady: _cloudInitialized),
+          : DailyDashboardShell(cloudReady: controller.cloudSignedIn),
     );
   }
 }

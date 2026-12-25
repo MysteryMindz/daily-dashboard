@@ -20,10 +20,15 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   @override
   Widget build(BuildContext context) {
     final controller = ref.watch(appControllerProvider);
-    final items = controller
-        .recordsForDay(_selected)
-        .where((r) => r.type == RecordType.task || r.type == RecordType.alarm)
-        .toList();
+    final items =
+        controller
+            .recordsForDay(_selected)
+            .where(
+              (r) => r.type == RecordType.task || r.type == RecordType.alarm,
+            )
+            .where((r) => !r.isArchived)
+            .toList()
+          ..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
     return ListView(
       padding: const EdgeInsets.all(24),
       children: <Widget>[
@@ -31,7 +36,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           title: 'Calendar',
           subtitle: 'Month and selected-day agenda',
           action: FilledButton.icon(
-            onPressed: () => showRecordEditor(context, RecordType.task),
+            onPressed: () =>
+                showRecordEditor(context, RecordType.task, day: _selected),
             icon: const Icon(Icons.add),
             label: const Text('Add'),
           ),
@@ -69,14 +75,15 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 const SizedBox(height: 8),
                 Row(
                   children:
-                      const <String>[
+                      <String>[
+                            if (!controller.settings.weekStartsMonday) "Sun",
                             'Mon',
                             'Tue',
                             'Wed',
                             'Thu',
                             'Fri',
                             'Sat',
-                            'Sun',
+                            if (controller.settings.weekStartsMonday) 'Sun',
                           ]
                           .map(
                             (d) => Expanded(
@@ -99,7 +106,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         SectionCard(
           title: DateFormat('EEEE, d MMMM').format(_selected),
           trailing: IconButton(
-            onPressed: () => showRecordEditor(context, RecordType.task),
+            onPressed: () =>
+                showRecordEditor(context, RecordType.task, day: _selected),
             icon: const Icon(Icons.add),
           ),
           child: items.isEmpty
@@ -119,7 +127,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   Widget _monthGrid(AppController controller) {
-    final firstWeekday = _month.weekday;
+    final firstWeekday = controller.settings.weekStartsMonday
+        ? _month.weekday
+        : 1 + _month.weekday % 7;
     final days = DateUtils.getDaysInMonth(_month.year, _month.month);
     return GridView.builder(
       shrinkWrap: true,

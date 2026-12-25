@@ -1,3 +1,12 @@
+# Personal v1.3.0
+
+- Home day review, backdated logging, macro targets, repeat with undo, overdue tasks, calendar selection, full-period insights and category browsing.
+- Personal mode skips licensing. Keep deferred SQL outside migrations.
+- Before upgrading, sync and export both v1.2 installations. Signed-in users get a separate cache populated by cloud sync. Unsynced legacy entries remain in the local workspace. Sign out and choose Open local data to access them. Restart to return to sign-in. No automatic transfer.
+- 15 tests passed. Physical two-device sync and notification delivery still need confirmation.
+
+## Historical v1.2 notes
+
 # DailyDashboard build status
 
 Updated: 2026-10-05 (Asia/Calcutta)

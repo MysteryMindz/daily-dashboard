@@ -161,14 +161,8 @@ class SettingsPage extends ConsumerWidget {
                     ? c.cloudSignedIn
                           ? 'Signed in as ${Supabase.instance.client.auth.currentUser?.email ?? 'your account'}. Local changes remain available offline.'
                           : 'Sign in to sync this device. Local changes remain available offline.'
-                    : 'All features work locally. Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY at build time to enable accounts and sync.',
+                    : 'Local entries stay on this device. Restart to sign in. Your synced account uses separate storage.',
               ),
-              trailing: cloudReady
-                  ? OutlinedButton(
-                      onPressed: () => _showAuth(context),
-                      child: const Text('Account'),
-                    )
-                  : null,
             ),
             if (cloudReady && c.cloudSignedIn)
               ListTile(
@@ -198,8 +192,9 @@ class SettingsPage extends ConsumerWidget {
                   Supabase.instance.client.auth.currentUser?.email ?? '',
                 ),
                 onTap: () async {
-                  await Supabase.instance.client.auth.signOut();
-                  c.cloudSessionChanged();
+                  await Supabase.instance.client.auth.signOut(
+                    scope: SignOutScope.local,
+                  );
                 },
               ),
             const ListTile(
@@ -255,89 +250,13 @@ class SettingsPage extends ConsumerWidget {
         const SizedBox(height: 24),
         Center(
           child: Text(
-            'DailyDashboard 1.0.0  •  Local-first personal tracker',
+            'DailyDashboard 1.3.0  •  Local-first personal tracker',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
         const SizedBox(height: 24),
       ],
     );
-  }
-
-  Future<void> _showAuth(BuildContext context) async {
-    final email = TextEditingController();
-    final password = TextEditingController();
-    bool signUp = false;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(signUp ? 'Create account' : 'Sign in'),
-          content: SizedBox(
-            width: 380,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                TextField(
-                  controller: email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => setDialogState(() => signUp = !signUp),
-                  child: Text(
-                    signUp
-                        ? 'Already have an account? Sign in'
-                        : 'New here? Create an account',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                try {
-                  if (signUp) {
-                    await Supabase.instance.client.auth.signUp(
-                      email: email.text.trim(),
-                      password: password.text,
-                    );
-                  } else {
-                    await Supabase.instance.client.auth.signInWithPassword(
-                      email: email.text.trim(),
-                      password: password.text,
-                    );
-                  }
-                  if (dialogContext.mounted) {
-                    Navigator.pop(dialogContext);
-                  }
-                } on AuthException catch (error) {
-                  if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(dialogContext)
-                        .showSnackBar(SnackBar(content: Text(error.message)));
-                  }
-                }
-              },
-              child: Text(signUp ? 'Create' : 'Sign in'),
-            ),
-          ],
-        ),
-      ),
-    );
-    email.dispose();
-    password.dispose();
   }
 }
 

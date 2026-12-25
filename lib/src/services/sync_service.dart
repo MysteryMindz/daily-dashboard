@@ -36,11 +36,12 @@ class DisabledSyncService implements SyncService {
 }
 
 class SupabaseSyncService implements SyncService {
-  SupabaseSyncService(this.client);
+  SupabaseSyncService(this.client, this.owner);
+  final String owner;
   final SupabaseClient client;
 
   @override
-  bool get enabled => client.auth.currentUser != null;
+  bool get enabled => client.auth.currentUser?.id == owner;
 
   @override
   Future<List<LifeRecord>> pull() async {
@@ -48,7 +49,7 @@ class SupabaseSyncService implements SyncService {
     final rows = await client
         .from('app_records')
         .select()
-        .eq('user_id', client.auth.currentUser!.id)
+        .eq('user_id', owner)
         .order('updated_at');
     return rows
         .map((row) => LifeRecord.fromCloudJson(Map<String, dynamic>.from(row)))
@@ -57,10 +58,10 @@ class SupabaseSyncService implements SyncService {
 
   @override
   Future<void> push(LifeRecord record) async {
-    if (!enabled) return;
+    if (!enabled) throw StateError('Session changed');
     await client.from('app_records').upsert(<String, dynamic>{
       ...record.toCloudJson(),
-      'user_id': client.auth.currentUser!.id,
+      'user_id': owner,
     });
   }
 
@@ -70,7 +71,7 @@ class SupabaseSyncService implements SyncService {
     final row = await client
         .from('user_settings')
         .select()
-        .eq('user_id', client.auth.currentUser!.id)
+        .eq('user_id', owner)
         .maybeSingle();
     if (row == null) return null;
     return SettingsSnapshot(
@@ -88,7 +89,7 @@ class SupabaseSyncService implements SyncService {
         .from('user_settings')
         .upsert(<String, dynamic>{
           ...snapshot.settings.toCloudJson(),
-          'user_id': client.auth.currentUser!.id,
+          'user_id': owner,
         }, onConflict: 'user_id')
         .select()
         .single();

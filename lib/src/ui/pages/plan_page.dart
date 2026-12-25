@@ -22,6 +22,13 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     final allTasks = controller.byType(RecordType.task);
     final alarms = controller.byType(RecordType.alarm);
     final tasks = switch (_filter) {
+      'Overdue' =>
+        allTasks
+            .where(
+              (t) =>
+                  !t.isDone && t.occurredAt.isBefore(DateUtils.dateOnly(now)),
+            )
+            .toList(),
       'Today' =>
         allTasks
             .where((t) => _sameDay(t.occurredAt, now) && !t.isDone)
@@ -30,7 +37,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         allTasks
             .where(
               (t) =>
-                  t.occurredAt.isAfter(
+                  !t.occurredAt.isBefore(
                     DateTime(now.year, now.month, now.day + 1),
                   ) &&
                   !t.isDone,
@@ -39,6 +46,9 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       'Completed' => allTasks.where((t) => t.isDone).toList(),
       _ => allTasks,
     };
+    if (_filter != 'Completed') {
+      tasks.sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
       child: Column(
@@ -48,9 +58,12 @@ class _PlanPageState extends ConsumerState<PlanPage> {
             title: 'Plan',
             subtitle: 'Tasks, reminders and alarms',
             action: FilledButton.icon(
-              onPressed: () => showRecordEditor(context, RecordType.task),
+              onPressed: () => showRecordEditor(
+                context,
+                _filter == "Alarms" ? RecordType.alarm : RecordType.task,
+              ),
               icon: const Icon(Icons.add),
-              label: const Text('Reminder'),
+              label: Text(_filter == 'Alarms' ? 'Alarm' : 'Reminder'),
             ),
           ),
           const SizedBox(height: 20),
@@ -62,6 +75,11 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                   value: 'Today',
                   label: Text('Today'),
                   icon: Icon(Icons.today_outlined),
+                ),
+                ButtonSegment(
+                  value: 'Overdue',
+                  label: Text('Overdue'),
+                  icon: Icon(Icons.history),
                 ),
                 ButtonSegment(
                   value: 'Upcoming',

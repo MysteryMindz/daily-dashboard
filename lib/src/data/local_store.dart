@@ -9,6 +9,11 @@ import 'package:universal_io/io.dart';
 import '../models/life_record.dart';
 
 class LocalStore {
+  LocalStore({this.owner});
+  final String? owner;
+  String get databaseName => owner == null
+      ? 'daily_dashboard.sqlite'
+      : 'daily_dashboard_$owner.sqlite';
   Database? _database;
   final List<LifeRecord> _webRecords = <LifeRecord>[];
   AppSettings _webSettings = const AppSettings();
@@ -28,7 +33,7 @@ class LocalStore {
     final base = await getApplicationSupportDirectory();
     await base.create(recursive: true);
     _database = await openDatabase(
-      p.join(base.path, 'daily_dashboard.sqlite'),
+      p.join(base.path, databaseName),
       version: 2,
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {

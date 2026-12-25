@@ -37,6 +37,12 @@ class AppController extends ChangeNotifier {
   Timer? _syncTimer;
   List<LifeRecord> _records = <LifeRecord>[];
   AppSettings _settings = const AppSettings();
+  bool _closed = false;
+  @override
+  void notifyListeners() {
+    if (!_closed) super.notifyListeners();
+  }
+
   bool _loading = true;
   bool _initialized = false;
   bool _syncing = false;
@@ -116,7 +122,7 @@ class AppController extends ChangeNotifier {
           _syncError = error.toString();
         }
         _records = await _store.allRecords();
-        _lastSyncAt = DateTime.now();
+        if (_syncError == null) _lastSyncAt = DateTime.now();
       } while (_syncRequested && _syncService.enabled);
     } catch (error) {
       _syncError = error.toString();
@@ -185,7 +191,13 @@ class AppController extends ChangeNotifier {
     notifyListeners();
     await _store.saveRecord(record);
     if (_syncService.enabled) unawaited(syncNow());
-    if (scheduleNotification && _settings.notificationsEnabled) {
+    if (record.type == RecordType.task || record.type == RecordType.alarm) {
+      await _notifications.cancel(record.id.hashCode & 0x7fffffff);
+    }
+    if (scheduleNotification &&
+        !record.isArchived &&
+        !record.isDone &&
+        _settings.notificationsEnabled) {
       await _notifications.schedule(
         id: record.id.hashCode & 0x7fffffff,
         title: record.title,
@@ -195,11 +207,18 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<void> toggleDone(LifeRecord record) =>
-      save(record.copyWith(isDone: !record.isDone));
+  Future<void> toggleDone(LifeRecord record) => save(
+    record.copyWith(isDone: !record.isDone),
+    scheduleNotification: record.type == RecordType.task,
+  );
 
-  Future<void> archive(LifeRecord record) =>
-      save(record.copyWith(isArchived: !record.isArchived));
+  Future<void> archive(LifeRecord record) => save(
+    record.copyWith(isArchived: !record.isArchived),
+    scheduleNotification: [
+      RecordType.task,
+      RecordType.alarm,
+    ].contains(record.type),
+  );
 
   Future<void> delete(LifeRecord record) async {
     _records.removeWhere((item) => item.id == record.id);
@@ -404,6 +423,8 @@ class AppController extends ChangeNotifier {
   @override
   void dispose() {
     _syncTimer?.cancel();
+    _closed = true;
+    _syncService = DisabledSyncService();
     super.dispose();
   }
 }

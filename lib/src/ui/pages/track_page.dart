@@ -112,7 +112,7 @@ class _TrackOverview extends ConsumerWidget {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: columns == 4 ? 1.45 : 1.1,
+              mainAxisExtent: 170,
               children: <Widget>[
                 MetricCard(
                   icon: Icons.monitor_weight_outlined,
